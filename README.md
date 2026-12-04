@@ -200,7 +200,19 @@ Releases follow PKP's plugin versioning convention:
 - One tag covers both OJS and OMP on the same line.
 - Release notes state the exact OJS/OMP patch release tested (for example
   `3.5.0-6`).
-- Deployment pins the tag in the PKP plugin manifest in `UIUCLibrary/ansible-nix`.
+- Deployment pins the release tarball and its sha256 in the PKP plugin
+  manifest in `UIUCLibrary/ansible-nix`.
+
+To release: bump `<release>` in `version.xml`, merge to `main`, then tag and
+push (`git tag v3_5_0-N && git push origin v3_5_0-N`). The `Release` workflow
+runs the tests, builds `iopnBranding-v3_5_0-N.tar.gz` with `tools/package.sh`,
+and attaches it and its `.sha256` to the GitHub release. Edit the release
+notes to record the OJS/OMP patch release tested.
+
+`tools/package.sh <tag>` can also be run locally; the tarball goes to `dist/`.
+It uses `git archive`, so the contents come from the tag (only runtime
+files; see `.gitattributes`), and the script fails if the tag and `version.xml`
+disagree.
 
 ## Upgrading OJS/OMP
 
