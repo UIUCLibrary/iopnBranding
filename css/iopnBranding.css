@@ -1,0 +1,394 @@
+/**
+ * IOPN Branding plugin: university header and footer.
+ *
+ * Every rule is scoped to .iopn-brand, the wrapper the plugin inserts around
+ * its own markup, so nothing here can restyle the active theme or OJS/OMP.
+ * Defensive resets on our own elements keep theme rules for bare elements
+ * (a, ul, h2, p, address...) from leaking in.
+ */
+
+.iopn-brand {
+	/* Toolkit variables normally provided by the global toolkit stylesheet,
+	   which this plugin does not load. Declared here, not on :root, so they
+	   only reach the plugin's markup and the components' shadow trees. */
+	--ilw-link--focus-background-color: var(--il-arches-lighter-3, #a6d7eb);
+	--ilw-link--focus-color: var(--il-blue, #13294b);
+	--ilw-link--focus-outline: solid var(--il-blue, #13294b) 1px;
+	--ilw-margin--side: max(30px, calc(50cqw - 570px));
+	--iopn-brand-font: var(--il-font-sans, "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+	--iopn-brand-blue: var(--il-blue, #13294b);
+	--iopn-brand-orange: var(--il-orange, #ff5f05);
+	--iopn-brand-altgeld: var(--il-altgeld, #c84113);
+	--iopn-brand-side: max(30px, calc(50% - 570px));
+
+	display: block;
+	position: relative;
+	margin: 0;
+	padding: 0;
+	clear: both;
+	font-family: var(--iopn-brand-font);
+	font-size: 16px;
+	line-height: 1.5;
+	text-align: left;
+}
+
+.iopn-brand *,
+.iopn-brand *::before,
+.iopn-brand *::after {
+	box-sizing: border-box;
+}
+
+.iopn-brand :where(p, ul, li, h2, address, nav, header, footer) {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	list-style: none;
+}
+
+/* The components size some text in rem; pin the inherited base so themes that
+   change the root font size don't shrink the header or footer. */
+.iopn-brand ilw-header,
+.iopn-brand ilw-footer {
+	font-size: 16px;
+}
+
+/* Skip link: first focusable element on the page. */
+.iopn-brand .iopn-brand__skip-link {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1000;
+	padding: 8px 16px;
+	background: var(--iopn-brand-blue);
+	color: #fff;
+	font: 700 16px/1.5 var(--iopn-brand-font);
+	text-decoration: underline;
+	transform: translateY(-120%);
+}
+
+.iopn-brand .iopn-brand__skip-link:focus {
+	transform: none;
+	outline: 3px solid var(--iopn-brand-orange);
+	outline-offset: 0;
+}
+
+.iopn-brand .iopn-brand__skip-target {
+	display: block;
+	height: 0;
+	overflow: hidden;
+	outline: none;
+}
+
+/* IOPN menu links in ilw-footer's freeform area: keep theme link colours out. */
+.iopn-brand ilw-footer .iopn-brand__footer-menus a,
+.iopn-brand ilw-footer .iopn-brand__footer-menus a:visited {
+	color: var(--iopn-brand-blue);
+}
+
+.iopn-brand ilw-footer .iopn-brand__footer-menus a:hover {
+	color: var(--iopn-brand-altgeld);
+}
+
+/* IOPN link columns, inside ilw-footer's freeform area or the hand-coded footer. */
+.iopn-brand .iopn-brand__footer-menus {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0 32px;
+}
+
+@media (min-width: 600px) {
+	.iopn-brand .iopn-brand__footer-menus {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * Hand-coded header (static mode, and <noscript> fallback)
+ * ------------------------------------------------------------------ */
+
+.iopn-brand .iopn-brand__inner {
+	padding-left: var(--iopn-brand-side);
+	padding-right: var(--iopn-brand-side);
+}
+
+.iopn-brand .iopn-brand__header {
+	display: block;
+	background: #fff;
+	color: var(--iopn-brand-blue);
+	border-top: 8px solid var(--iopn-brand-orange);
+	border-bottom: 2px solid #e8e9eb;
+}
+
+.iopn-brand .iopn-brand__header-inner {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-bottom: 20px;
+}
+
+.iopn-brand .iopn-brand__illinois {
+	display: flex;
+	align-items: flex-start;
+	gap: 11px;
+	width: max-content;
+	max-width: 100%;
+	margin-top: -8px;
+	color: var(--iopn-brand-blue);
+	text-decoration: none;
+}
+
+.iopn-brand .iopn-brand__block-i {
+	display: block;
+	flex: none;
+	width: 44px;
+	height: 51px;
+	padding: 10px 11px;
+	background: var(--iopn-brand-blue);
+}
+
+.iopn-brand .iopn-brand__block-i svg {
+	display: block;
+	width: 22px;
+	height: 31px;
+}
+
+.iopn-brand .iopn-brand__block-i-outline {
+	fill: #fff;
+}
+
+.iopn-brand .iopn-brand__block-i-fill {
+	fill: var(--iopn-brand-orange);
+}
+
+.iopn-brand .iopn-brand__wordmark {
+	display: block;
+	width: 379px;
+	max-width: calc(100vw - 44px - 11px - 2 * 30px);
+	margin-top: 21px;
+}
+
+.iopn-brand .iopn-brand__wordmark svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.iopn-brand .iopn-brand__illinois:hover .iopn-brand__wordmark,
+.iopn-brand .iopn-brand__illinois:focus .iopn-brand__wordmark {
+	color: var(--iopn-brand-altgeld);
+	text-decoration: underline;
+}
+
+.iopn-brand .iopn-brand__identity {
+	display: flex;
+	flex-direction: column;
+	padding-left: 55px;
+}
+
+.iopn-brand .iopn-brand__primary-unit,
+.iopn-brand .iopn-brand__site-name {
+	color: var(--iopn-brand-blue);
+	text-decoration: none;
+	width: max-content;
+	max-width: 100%;
+}
+
+.iopn-brand .iopn-brand__primary-unit {
+	font: 400 18px/24px var(--iopn-brand-font);
+}
+
+.iopn-brand .iopn-brand__site-name {
+	font: 700 24px/30px var(--iopn-brand-font);
+}
+
+.iopn-brand .iopn-brand__primary-unit:hover,
+.iopn-brand .iopn-brand__site-name:hover {
+	color: var(--iopn-brand-altgeld);
+	text-decoration: underline;
+}
+
+@media (max-width: 599px) {
+	.iopn-brand .iopn-brand__identity {
+		padding-left: 0;
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * Hand-coded footer (static mode, and <noscript> fallback)
+ * ------------------------------------------------------------------ */
+
+.iopn-brand .iopn-brand__footer {
+	display: block;
+}
+
+.iopn-brand .iopn-brand__footer a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.iopn-brand .iopn-brand__footer a:hover {
+	text-decoration-thickness: 2px;
+}
+
+.iopn-brand .iopn-brand__footer-unit {
+	padding: 40px 0;
+	background: #fff;
+	color: var(--iopn-brand-blue);
+	border-top: 2px solid #e8e9eb;
+}
+
+.iopn-brand .iopn-brand__footer-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 32px;
+}
+
+@media (min-width: 930px) {
+	.iopn-brand .iopn-brand__footer-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	}
+}
+
+.iopn-brand .iopn-brand__footer-site-name {
+	font: 700 24px/30px var(--iopn-brand-font);
+}
+
+.iopn-brand .iopn-brand__footer-site-name a,
+.iopn-brand .iopn-brand__footer-primary-unit a {
+	text-decoration: none;
+}
+
+.iopn-brand .iopn-brand__footer-site-name a:hover,
+.iopn-brand .iopn-brand__footer-primary-unit a:hover {
+	text-decoration: underline;
+}
+
+.iopn-brand .iopn-brand__footer-primary-unit {
+	margin-top: 24px;
+	font: 700 18px/30px var(--iopn-brand-font);
+}
+
+.iopn-brand .iopn-brand__social {
+	margin-top: 16px;
+}
+
+.iopn-brand .iopn-brand__social ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+}
+
+.iopn-brand .iopn-brand__address {
+	margin-top: 16px;
+	font: 400 18px/30px var(--iopn-brand-font);
+}
+
+.iopn-brand .iopn-brand__footer-menu {
+	margin-bottom: 32px;
+}
+
+.iopn-brand .iopn-brand__footer-menu h2,
+.iopn-brand .iopn-brand__campus-section h2 {
+	font: 700 20px/25px var(--iopn-brand-font);
+	padding-bottom: 4px;
+	border-bottom: 1px solid currentColor;
+}
+
+.iopn-brand .iopn-brand__footer-menu li,
+.iopn-brand .iopn-brand__campus-section li {
+	margin-top: 12px;
+	font: 400 18px/25px var(--iopn-brand-font);
+}
+
+.iopn-brand .iopn-brand__footer-menu a,
+.iopn-brand .iopn-brand__campus-section a {
+	text-decoration: none;
+}
+
+.iopn-brand .iopn-brand__footer-menu a:hover,
+.iopn-brand .iopn-brand__footer-menu a:focus,
+.iopn-brand .iopn-brand__campus-section a:hover,
+.iopn-brand .iopn-brand__campus-section a:focus {
+	text-decoration: underline;
+}
+
+.iopn-brand .iopn-brand__footer-campus {
+	padding: 40px 0;
+	background: var(--iopn-brand-blue);
+	color: #fff;
+}
+
+.iopn-brand .iopn-brand__footer-logo a {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: 11px;
+	text-decoration: none;
+}
+
+.iopn-brand .iopn-brand__footer-logo .iopn-brand__block-i {
+	background: transparent;
+	padding: 0;
+	width: 22px;
+	height: 31px;
+}
+
+.iopn-brand .iopn-brand__footer-logo .iopn-brand__block-i-outline {
+	fill: var(--iopn-brand-blue);
+}
+
+.iopn-brand .iopn-brand__footer-logo .iopn-brand__wordmark {
+	margin-top: 10px;
+	color: #fff;
+}
+
+.iopn-brand .iopn-brand__campus-sections {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(208px, 1fr));
+	gap: 0 32px;
+	margin-top: 32px;
+}
+
+.iopn-brand .iopn-brand__footer-legal {
+	padding: 16px 0;
+	background: var(--il-blue-darker-1, #000033);
+	color: #fff;
+}
+
+.iopn-brand .iopn-brand__footer-legal .iopn-brand__inner {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	font: 400 16px/24px var(--iopn-brand-font);
+}
+
+/* Visible focus for everything in the hand-coded markup (WCAG 2.4.7 / 2.4.13). */
+.iopn-brand .iopn-brand__header a:focus-visible,
+.iopn-brand .iopn-brand__footer-unit a:focus-visible {
+	outline: 2px solid var(--iopn-brand-blue);
+	outline-offset: 2px;
+	background-color: var(--ilw-link--focus-background-color);
+	color: var(--iopn-brand-blue);
+}
+
+.iopn-brand .iopn-brand__footer-campus a:focus-visible,
+.iopn-brand .iopn-brand__footer-legal a:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.iopn-brand .iopn-brand__skip-link {
+		transition: transform .15s ease-out;
+	}
+}
+
+@media print {
+	.iopn-brand {
+		display: none;
+	}
+}

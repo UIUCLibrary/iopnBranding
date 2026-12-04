@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * @file tests/run.php
+ *
+ * Copyright (c) 2026 Board of Trustees of the University of Illinois
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * Dependency-free tests for the plugin's OJS/OMP-independent logic.
+ * Run with: php tests/run.php
+ */
+
+namespace {
+    $base = dirname(__DIR__);
+    require $base . '/classes/LinkListParser.php';
+    require $base . '/classes/RegistrationEmailPolicy.php';
+    require $base . '/classes/BrandingInjector.php';
+    require $base . '/classes/CampusFooter.php';
+}
+
+namespace APP\plugins\generic\iopnBranding\tests {
+
+    use APP\plugins\generic\iopnBranding\classes\BrandingInjector;
+    use APP\plugins\generic\iopnBranding\classes\CampusFooter;
+    use APP\plugins\generic\iopnBranding\classes\LinkListParser;
+    use APP\plugins\generic\iopnBranding\classes\RegistrationEmailPolicy;
+
+    $failures = 0;
+    $count = 0;
+    $check = function (string $name, bool $ok) use (&$failures, &$count) {
+        $count++;
+        if (!$ok) {
+            $failures++;
+            echo "FAIL: {$name}\n";
+        }
+    };
+
+    // RegistrationEmailPolicy: same expression as the former pkp-lib patch.
+    foreach (['a@illinois.edu', 'A@Dept.Illinois.EDU', ' a@x.edu ', 'a@sub-1.x.edu'] as $email) {
+        $check("edu accepted: {$email}", RegistrationEmailPolicy::isEduEmail($email));
+    }
+    foreach (['a@gmail.com', 'a@x.edu.com', 'a@x.education', 'a@edu', 'a@.edu', 'x.edu', '', null] as $email) {
+        $check('non-edu rejected: ' . var_export($email, true), !RegistrationEmailPolicy::isEduEmail($email));
+    }
+
+    // LinkListParser
+    $errors = [];
+    $sections = LinkListParser::parseSections("# About\nAbout IOPN | https://iopn.library.illinois.edu/\n\n#  Journals \nCatalog | https://iopn.library.illinois.edu/journals/\n# Empty\n", $errors);
+    $check('sections parsed', $sections === [
+        ['label' => 'About', 'links' => [['label' => 'About IOPN', 'url' => 'https://iopn.library.illinois.edu/']]],
+        ['label' => 'Journals', 'links' => [['label' => 'Catalog', 'url' => 'https://iopn.library.illinois.edu/journals/']]],
+    ]);
+    $check('valid sections have no errors', $errors === []);
+
+    $errors = [];
+    LinkListParser::parseSections("Orphan | https://example.edu/\n# A\nBad | javascript:alert(1)\nNo url\nTwo | pipes | https://x.edu", $errors);
+    $check('invalid section lines reported', $errors === ['1: Orphan | https://example.edu/', '3: Bad | javascript:alert(1)', '4: No url', '5: Two | pipes | https://x.edu']);
+
+    $errors = [];
+    $links = LinkListParser::parseLinks("Email | mailto:iopn@illinois.edu\r\nSite | http://example.edu\n# heading", $errors);
+    $check('flat links parsed', count($links) === 2 && $links[0]['url'] === 'mailto:iopn@illinois.edu');
+    $check('headings rejected in flat lists', $errors === ['3: # heading']);
+    $check('data: URLs rejected', !LinkListParser::isAllowedUrl('data:text/html,hi'));
+
+    // BrandingInjector
+    $marker = 'plugins/generic/iopnBranding/css/iopnBranding.css';
+    $page = "<html><head><link href=\"x/{$marker}\"><script>var s='<body>';</script></head>\n<body class=\"a\">\n<main>m</main>\n<script></script></body></html>";
+    $out = BrandingInjector::inject($page, 'HEADER', 'FOOTER', $marker);
+    $check('header after <body>', str_contains($out, "<body class=\"a\">\nHEADER\n"));
+    $check('<body> inside <head> ignored', substr_count($out, 'HEADER') === 1 && str_contains($out, "var s='<body>';"));
+    $check('footer before </body>', str_contains($out, "<script></script>\nFOOTER\n</body>"));
+    $check('content preserved', str_replace(["\nHEADER\n", "\nFOOTER\n"], '', $out) === $page);
+    $check('no marker: unchanged', BrandingInjector::inject(str_replace($marker, 'other.css', $page), 'H', 'F', $marker) === str_replace($marker, 'other.css', $page));
+    $check('fragment: unchanged', BrandingInjector::inject("<div>{$marker}</div>", 'H', 'F', $marker) === "<div>{$marker}</div>");
+
+    // CampusFooter
+    $data = CampusFooter::normalize(['illinois' => [
+        'sections' => [
+            ['label' => 'Explore', 'links' => [['label' => 'News', 'href' => 'https://news.illinois.edu/'], ['label' => 'Bad', 'href' => 'javascript:x']]],
+            ['label' => 'Empty', 'links' => []],
+            'junk',
+        ],
+        'privacy' => ['label' => 'Privacy Policy', 'href' => 'https://example.illinois.edu/privacy'],
+    ]]);
+    $check('campus sections normalized', $data['sections'] === [['label' => 'Explore', 'links' => [['label' => 'News', 'href' => 'https://news.illinois.edu/']]]]);
+    $check('legal link from API', $data['legal']['privacy']['href'] === 'https://example.illinois.edu/privacy');
+    $check('legal fallback', $data['legal']['accessibility'] === CampusFooter::FALLBACK_LEGAL['accessibility']);
+    $check('garbage response falls back', CampusFooter::normalize('nope') === ['sections' => [], 'legal' => CampusFooter::FALLBACK_LEGAL]);
+    $check('utm appended', CampusFooter::withUtm('https://illinois.edu/', 'IOPN', 'Footer') === 'https://illinois.edu/?utm_source=IOPN&utm_medium=web&utm_campaign=Footer');
+    $check('utm with query and fragment', CampusFooter::withUtm('https://x.edu/a?b=1#c', 'IOPN', 'Footer') === 'https://x.edu/a?b=1&utm_source=IOPN&utm_medium=web&utm_campaign=Footer#c');
+
+    echo ($count - $failures) . "/{$count} checks passed\n";
+    exit($failures ? 1 : 0);
+}

@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.iopnBranding.displayName"
+msgstr "IOPN Branding"
+
+msgid "plugins.generic.iopnBranding.description"
+msgstr "Adds the University of Illinois header and footer, favicon and Illinois Open Publishing Network links to every public page, and can restrict self-registration to .edu email addresses. Site-wide; configured by the site administrator."
+
+msgid "plugins.generic.iopnBranding.registration.eduEmailRequired"
+msgstr "Please contact this site's technical support contact."
+
+msgid "plugins.generic.iopnBranding.skipToContent"
+msgstr "Skip to main content"
+
+msgid "plugins.generic.iopnBranding.universityName"
+msgstr "University of Illinois Urbana-Champaign"
+
+msgid "plugins.generic.iopnBranding.universityHeader"
+msgstr "University of Illinois header"
+
+msgid "plugins.generic.iopnBranding.universityFooter"
+msgstr "University of Illinois footer"
+
+msgid "plugins.generic.iopnBranding.socialMedia"
+msgstr "Social media"
+
+msgid "plugins.generic.iopnBranding.email"
+msgstr "Email"
+
+msgid "plugins.generic.iopnBranding.phone"
+msgstr "Phone"
+
+msgid "plugins.generic.iopnBranding.phoneLabel"
+msgstr "Call {$siteName} at {$phone}"
+
+msgid "plugins.generic.iopnBranding.settings.intro"
+msgstr "These settings apply to every journal or press on this site. Theme and journal/press settings are not changed; the university header and footer are added around the active theme's own header and footer."
+
+msgid "plugins.generic.iopnBranding.settings.headerFooter"
+msgstr "University header and footer"
+
+msgid "plugins.generic.iopnBranding.settings.brandMode"
+msgstr "Rendering"
+
+msgid "plugins.generic.iopnBranding.settings.brandMode.description"
+msgstr "The Illinois Web Toolkit components are recommended by Strategic Communications and Marketing and stay current with the brand automatically. The hand-coded version loads no third-party JavaScript. Both use the same settings below."
+
+msgid "plugins.generic.iopnBranding.settings.brandMode.toolkit"
+msgstr "Illinois Web Toolkit components (ilw-header, ilw-footer) from cdn.toolkit.illinois.edu"
+
+msgid "plugins.generic.iopnBranding.settings.brandMode.static"
+msgstr "Hand-coded header and footer served by this plugin"
+
+msgid "plugins.generic.iopnBranding.settings.brandMode.none"
+msgstr "Do not add a university header or footer"
+
+msgid "plugins.generic.iopnBranding.settings.brandMode.invalid"
+msgstr "Please choose how the header and footer are rendered."
+
+msgid "plugins.generic.iopnBranding.settings.staticThemes"
+msgstr "Themes that always use the hand-coded header and footer"
+
+msgid "plugins.generic.iopnBranding.settings.staticThemes.description"
+msgstr "Theme folder names, separated by commas. The Toolkit components size some text relative to the page's root font size, so themes that change it (Bootstrap 3 sets 10px) would shrink the university footer. Journals or presses using these themes get the hand-coded version instead."
+
+msgid "plugins.generic.iopnBranding.settings.staticThemes.label"
+msgstr "Theme folder names"
+
+msgid "plugins.generic.iopnBranding.settings.siteName"
+msgstr "Site name"
+
+msgid "plugins.generic.iopnBranding.settings.siteName.description"
+msgstr "The local site named in the university header and footer."
+
+msgid "plugins.generic.iopnBranding.settings.siteName.required"
+msgstr "A site name is required."
+
+msgid "plugins.generic.iopnBranding.settings.primaryUnit"
+msgstr "Parent unit"
+
+msgid "plugins.generic.iopnBranding.settings.primaryUnit.description"
+msgstr "The campus unit that manages this site, shown above the site name in the header and in the footer."
+
+msgid "plugins.generic.iopnBranding.settings.primaryUnitName.required"
+msgstr "A parent unit name is required."
+
+msgid "plugins.generic.iopnBranding.settings.name"
+msgstr "Name"
+
+msgid "plugins.generic.iopnBranding.settings.url"
+msgstr "URL"
+
+msgid "plugins.generic.iopnBranding.settings.url.invalid"
+msgstr "Please enter a valid URL, including http:// or https://."
+
+msgid "plugins.generic.iopnBranding.settings.footerLinks"
+msgstr "Footer link columns"
+
+msgid "plugins.generic.iopnBranding.settings.footerLinks.description"
+msgstr "One entry per line. Start a column with a heading line beginning with #, then add links as \"Label | https://example.illinois.edu/\"."
+
+msgid "plugins.generic.iopnBranding.settings.links"
+msgstr "Links"
+
+msgid "plugins.generic.iopnBranding.settings.linkList.invalid"
+msgstr "Some lines could not be read. Each link must be written as \"Label | URL\" using an http(s) or mailto URL, and every link must follow a # heading. The lines listed below need to be corrected."
+
+msgid "plugins.generic.iopnBranding.settings.contact"
+msgstr "Contact information"
+
+msgid "plugins.generic.iopnBranding.settings.contact.description"
+msgstr "Shown in the footer's unit section. Leave blank to omit."
+
+msgid "plugins.generic.iopnBranding.settings.contactAddress"
+msgstr "Mailing address"
+
+msgid "plugins.generic.iopnBranding.settings.contactEmail"
+msgstr "Email"
+
+msgid "plugins.generic.iopnBranding.settings.contactEmail.invalid"
+msgstr "Please enter a valid email address."
+
+msgid "plugins.generic.iopnBranding.settings.contactPhone"
+msgstr "Phone"
+
+msgid "plugins.generic.iopnBranding.settings.socialLinks"
+msgstr "Social media links"
+
+msgid "plugins.generic.iopnBranding.settings.socialLinks.description"
+msgstr "Optional. One link per line, written as \"Label | https://...\". Leave blank to omit."
+
+msgid "plugins.generic.iopnBranding.settings.options"
+msgstr "Options"
+
+msgid "plugins.generic.iopnBranding.settings.cookieConsent"
+msgstr "Show the campus cookie notice (OneTrust) in the footer. Toolkit rendering only."
+
+msgid "plugins.generic.iopnBranding.settings.hidePkpBrandLogo"
+msgstr "Hide the \"About this Publishing System\" logo in theme footers"
+
+msgid "plugins.generic.iopnBranding.settings.favicon"
+msgstr "Favicon"
+
+msgid "plugins.generic.iopnBranding.settings.favicon.description"
+msgstr "Used on public pages when the journal or press has not uploaded its own favicon. The university asks all its websites to use the Block I favicon."
+
+msgid "plugins.generic.iopnBranding.settings.favicon.illinois"
+msgstr "University Block I favicon (from cdn.brand.illinois.edu)"
+
+msgid "plugins.generic.iopnBranding.settings.favicon.iopn"
+msgstr "IOPN favicon (bundled with this plugin)"
+
+msgid "plugins.generic.iopnBranding.settings.favicon.app"
+msgstr "Do not change the favicon"
+
+msgid "plugins.generic.iopnBranding.settings.favicon.invalid"
+msgstr "Please choose a favicon."
+
+msgid "plugins.generic.iopnBranding.settings.registration"
+msgstr "Registration"
+
+msgid "plugins.generic.iopnBranding.settings.registration.description"
+msgstr "Applies to the public self-registration form on every journal or press and the site. Accounts created by editors, managers or administrators are not affected."
+
+msgid "plugins.generic.iopnBranding.settings.restrictRegistrationToEdu"
+msgstr "Only allow self-registration with an email address ending in .edu"

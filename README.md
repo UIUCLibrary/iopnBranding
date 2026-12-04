@@ -1,0 +1,222 @@
+# IOPN Branding (OJS 3.5 / OMP 3.5 generic plugin)
+
+University of Illinois and Illinois Open Publishing Network (IOPN) branding for
+every journal and press on an OJS 3.5 or OMP 3.5 site, in **one site-wide plugin**.
+
+It replaces the local patches IOPN used to carry in OJS core, `lib/pkp` and
+four themes, so that core, `lib/pkp` and the themes can run **stock upstream
+tags** and patch upgrades become a plain checkout.
+
+What it does on public (frontend) pages:
+
+- Adds the university header (Block I, "University of Illinois Urbana-Champaign",
+  parent unit, site name) above the active theme's own header.
+- Adds the university footer (IOPN unit section and link columns, the
+  required university section, and privacy/copyright/accessibility links) below
+  the active theme's own footer. The theme's footer, including each journal's or
+  press's own "page footer" content, is left as it is.
+- Sets the favicon, unless the journal or press uploaded its own.
+- Optionally hides the "About this Publishing System" (OJS/OMP) logo in theme footers.
+
+It also optionally restricts public self-registration to `.edu` email addresses.
+
+Editorial, management and administration pages are never changed.
+
+## Requirements
+
+- OJS 3.5.0-x or OMP 3.5.0-x (developed against `3_5_0-6`), PHP 8.2+.
+- Browsers fetch the Illinois brand CDN (`cdn.brand.illinois.edu`) and, in the
+  default rendering mode, the Illinois Web Toolkit CDN
+  (`cdn.toolkit.illinois.edu`) and `api.brand.illinois.edu`.
+- The server makes one outbound request to `https://api.brand.illinois.edu/footer`,
+  cached for 24 hours, for the no-JavaScript version of the university footer.
+
+## Installation
+
+The plugin directory **must** be named `iopnBranding`.
+
+```sh
+cd /path/to/ojs   # or omp
+git clone https://github.com/UIUCLibrary/iopnBranding.git plugins/generic/iopnBranding
+php lib/pkp/tools/installPluginVersion.php plugins/generic/iopnBranding/version.xml
+```
+
+Then, as a **site administrator**: Administration → Site Settings → Plugins →
+Generic Plugins → enable **IOPN Branding**, and use its **Settings** link. It
+is a site plugin, so the settings apply to every journal or press on the
+install. Journal and press managers cannot change them.
+
+### Retiring the old local patches
+
+Once the plugin is enabled, the following can be removed by checking out stock
+upstream tags:
+
+| Old customisation | Replaced by |
+|---|---|
+| OJS: `plugins/themes/default/styles/iopn.css` and loading it in `DefaultThemePlugin.php` | `css/iopnBranding.css`, loaded by the plugin for every theme |
+| OJS: `templates/images/structure/iopn`, `.../library` (header images) | Toolkit header, or the plugin's inline SVG Block I and wordmark |
+| pkp-lib: IOPN header block in `templates/frontend/components/header.tpl` | Plugin `templates/header.tpl`, injected after `<body>` |
+| pkp-lib: IOPN footer in `templates/frontend/components/footer.tpl` | Plugin `templates/footer.tpl`, injected before `</body>`; theme footer and `{$pageFooter}` untouched |
+| pkp-lib: favicon in `templates/frontend/components/headerHead.tpl` (and `iopnfavicon-32x32.png` in the web root) | Favicon setting (bundled IOPN icon kept as an option) |
+| pkp-lib (uncommitted): `.edu` check in `classes/user/form/RegistrationForm.php` plus `user.register.form.eduEmailRequired` | `registrationform::validate` hook plus the "Only allow .edu" setting |
+| bootstrap3 and immersion: `iopn.css`, header/footer template overrides | Same plugin; no theme changes |
+
+## Settings
+
+| Setting | Default | Notes |
+|---|---|---|
+| Rendering | Illinois Web Toolkit components | Alternatives: hand-coded header/footer served by the plugin (no third-party JS), or no header/footer. |
+| Themes that always use the hand-coded header and footer | `bootstrap3` | See [Toolkit isolation](#toolkit-isolation). |
+| Site name / URL | Illinois Open Publishing Network, `https://iopn.library.illinois.edu/` | |
+| Parent unit / URL | University Library, `https://www.library.illinois.edu/` | |
+| Footer link columns | IOPN's current four columns (About, Publishing Without Walls, Windsor & Downs, IOPN Journals) | Plain text: `# Heading` lines, then `Label \| https://...` lines. Only http(s) and mailto URLs are accepted. |
+| Mailing address, email, phone | empty | **Not set**: see [Open questions](#open-questions). Each is omitted when blank. |
+| Social media links | empty | `Label \| https://...` per line. |
+| Show the campus cookie notice (OneTrust) | on | Toolkit rendering only. The Toolkit footer loads the campus OneTrust notice unless this is turned off. |
+| Hide the "About this Publishing System" logo | on | Matches production, where the logo was removed from every theme. |
+| Favicon | University Block I | Or the bundled IOPN favicon, or unchanged. A favicon uploaded by a journal or press always wins, as it did on production. |
+| Only allow self-registration with a .edu email | on | Matches production. |
+
+Settings are stored as site-level plugin settings (`context_id` NULL).
+
+## Design
+
+### Why an output filter instead of template overrides
+
+All four themes in use (default, Bootstrap 3, Immersion, Health Sciences) write
+their own header and footer templates, and none of them has a template hook in
+the header. Overriding `header.tpl`/`footer.tpl` per theme is exactly what
+re-coupled IOPN to theme versions before. Instead, the plugin:
+
+1. On `TemplateManager::display` for a page request, registers its stylesheets,
+   scripts and favicon with `addStyleSheet`/`addJavaScript`/`addHeader` for the
+   `frontend` context only. Every theme prints those through
+   `{load_stylesheet}`/`{load_header}`/`{load_script}`; backend layouts print the
+   `backend` context and never see them.
+2. Renders its own `header.tpl` and `footer.tpl`.
+3. Registers a Smarty output filter that inserts the header right after the
+   opening `<body>` tag and the footer right before `</body>`, once per request,
+   and only when the document contains the plugin's frontend stylesheet link
+   (proof that it is a complete, themed frontend page).
+
+The plugin does nothing on backend pages: it listens for
+`TemplateManager::setupBackendPage` (called by every editorial, management and
+admin page in 3.5) and skips those. It also skips non-page requests (API, AJAX
+components) and the full-window file viewers (`pdfJsViewer`,
+`htmlArticleGalley`, `htmlMonographFile`), which would break if wrapped.
+
+`Templates::Common::Footer::PageFooter` exists in every theme, but there is no
+header equivalent. Using two different mechanisms would also fire the footer
+hook in places the header couldn't follow.
+
+### Toolkit isolation
+
+The Illinois Web Toolkit is used, but only the pieces that can't restyle OJS/OMP:
+
+- **Loaded:** `illinois.css` from the brand CDN (38 `@font-face` rules and one
+  `:root` block of `--il-*` custom properties; no element selectors), plus the
+  `ilw-header` and `ilw-footer` component modules and their companion CSS
+  (`cdn.toolkit.illinois.edu/<component>/1/`). Every rule in the companion CSS
+  is scoped to `ilw-header …`/`ilw-footer …`, apart from `:root` blocks that
+  only declare `--ilw-*` custom properties. The components render in shadow DOM.
+- **Not loaded:** `toolkit.css`, `toolkit.js` and `ilw-global.css`. These style
+  bare elements (`body`, `a`, headings…) and would change the themes.
+- The global Toolkit variables the components expect (`--ilw-link--focus-*`,
+  `--ilw-margin--side`) are declared on the plugin's own wrapper, not on `:root`.
+  All of the plugin's CSS is under `.iopn-brand` and uses `px` rather than `rem`,
+  so it doesn't depend on the theme's root font size.
+- The Toolkit's own shadow CSS sizes some footer text in `rem`. Bootstrap 3 sets
+  `html { font-size: 10px }`, which shrinks that text to 10–11px, so themes listed
+  in the "hand-coded" setting (default `bootstrap3`) automatically get the
+  plugin's hand-coded markup instead.
+
+Without JavaScript (or if the Toolkit CDN is blocked), a `<noscript>` copy of
+the hand-coded header and footer is shown. The hand-coded footer's university
+links come from the server-side cached copy of `api.brand.illinois.edu/footer`,
+with privacy/copyright/accessibility fallbacks built in.
+
+### Accessibility
+
+- A "Skip to main content" link is the first focusable element on the page. With
+  JavaScript it targets the theme's `main`/`[role=main]` element. Without it, the
+  link skips the university header and lands on the theme's own skip links.
+- The header and footer are each wrapped in a labelled region ("University of
+  Illinois header" / "… footer"). This keeps the Toolkit's internal
+  `<header>`/`<footer>` from duplicating the theme's banner and contentinfo
+  landmarks.
+- Brand logos are inline SVG marked `aria-hidden`; the link carries the
+  accessible name.
+- Focus styles are visible on both the light (header/unit) and dark (campus)
+  sections.
+
+### Registration restriction
+
+`registrationform::validate` is fired by `PKP\form\Form::validate()` for
+`PKP\user\form\RegistrationForm`. That class is used unchanged by both OJS and
+OMP 3.5 for the journal/press and site-wide self-registration pages. The plugin
+adds an error to the `email` field when the address doesn't match
+`/@([a-z0-9-]+\.)+edu$/i`, the same expression as the old patch. Empty or
+malformed addresses are left to the core "valid email required" message. Users
+created by editors or administrators, or through invitations, are not affected.
+
+The message is deliberately vague, like the old one: "Please contact this site's
+technical support contact." (It previously said "the journal's", which was wrong
+on OMP.)
+
+## Upgrading OJS/OMP
+
+Patch upgrades no longer touch this plugin. After a minor or major upgrade,
+check that these core APIs still exist (all present in `3_5_0-6`):
+
+- Hooks `TemplateManager::display`, `TemplateManager::setupBackendPage`,
+  `registrationform::validate`.
+- `TemplateManager::addStyleSheet/addJavaScript/addHeader` with `contexts`, and
+  Smarty `registerFilter('output', …)`.
+
+Then run `php plugins/generic/iopnBranding/tests/run.php` and spot-check a
+frontend page, a backend page and the registration form.
+
+## Testing
+
+`tests/run.php` covers the logic that doesn't need OJS: link-list parsing and
+URL allow-listing, the `.edu` rule, HTML injection, and campus-footer
+normalisation and UTM handling.
+
+The plugin was also exercised end-to-end on local installs of OJS 3.5.0-6 and
+OMP 3.5.0-6 (PHP 8.2, MySQL 5.7) with the default, Bootstrap 3, Immersion and
+Health Sciences themes:
+
+- With the plugin enabled, each frontend page's HTML equalled the disabled
+  page's HTML plus only the injected header, footer and asset tags.
+- Computed styles of every theme element matched the disabled run, except the
+  hidden PKP logo.
+- Backend pages contained nothing from the plugin.
+- The registration rule, its toggle and the settings form worked.
+- axe-core 4.10 reported no WCAG 2.2 A/AA or best-practice violations from the
+  injected markup.
+
+## Credits and licence
+
+GPL-3.0 (see `LICENSE`). The Block I and wordmark SVG paths in
+`templates/partials/` are taken from the Illinois Web Toolkit
+[`ilw-header`](https://github.com/web-illinois/ilw-header) component (MIT). The
+marks themselves are University of Illinois trademarks, used per
+[brand.illinois.edu](https://brand.illinois.edu/).
+
+## Open questions
+
+- **Contact details.** IOPN's mailing address, email and phone (and any social
+  accounts) for the footer's unit section are left blank: they weren't in the old
+  footer and must not be guessed. The brand standard expects contact information
+  here.
+- **Favicon.** The brand asks for the Block I on all university sites, so that
+  is the default. The IOPN favicon is still available as a setting.
+- **IOPN logo.** The old header showed an IOPN logo image. Brand headers use the
+  site name as text, so the image is no longer used.
+- **Cookie notice.** The Toolkit footer adds the campus OneTrust notice. Confirm
+  this is wanted on IOPN's journal and press sites.
+- **Footer headings.** The link-column headings changed from upper case to title
+  case.
+- The old CSS also set `.pkp_structure_content { min-height: 70vh }` in the
+  default theme to stop short pages from showing a gap below the footer. That
+  restyles a theme element, so it was not carried over.
