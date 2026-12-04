@@ -429,7 +429,7 @@ class IopnBrandingPlugin extends GenericPlugin
             'siteName' => (string) $this->getBrandSetting('siteName'),
             'siteUrl' => (string) $this->getBrandSetting('siteUrl'),
             'siteMarkUrl' => $this->getBrandSetting('showSiteMark')
-                ? Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/images/iopn-wordmark-white.svg'
+                ? Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/images/iopn-wordmark-color.svg'
                 : '',
             'primaryUnitName' => (string) $this->getBrandSetting('primaryUnitName'),
             'primaryUnitUrl' => (string) $this->getBrandSetting('primaryUnitUrl'),

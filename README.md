@@ -70,7 +70,7 @@ upstream tags:
 | Rendering | Illinois Web Toolkit components | Alternatives: hand-coded header/footer served by the plugin (no third-party JS), or no header/footer. |
 | Themes that always use the hand-coded header and footer | `bootstrap3` | See [Toolkit isolation](#toolkit-isolation). |
 | Site name / URL | Illinois Open Publishing Network, `https://iopn.library.illinois.edu/` | The name is also the wordmark's alternative text. |
-| Show the IOPN wordmark in place of the site name | on | The white wordmark (`images/iopn-wordmark-white.svg`) on an Illini-blue (`#13294b`) box, linked to the site URL. The wordmark is only ever shown white on navy. |
+| Show the IOPN wordmark in place of the site name | on | The full-colour wordmark (`images/iopn-wordmark-color.svg`) directly on the white header, linked to the site URL. `images/iopn-wordmark-white.svg` is kept for dark backgrounds. |
 | Parent unit / URL | University Library, `https://www.library.illinois.edu/` | |
 | Footer link columns | IOPN's current four columns (About, Publishing Without Walls, Windsor & Downs, IOPN Journals) | Plain text: `# Heading` lines, then `Label \| https://...` lines. Only http(s) and mailto URLs are accepted. |
 | Mailing address, email, phone | empty | To be filled in later. Each is omitted when blank. |
@@ -170,8 +170,9 @@ rule differs, in all four themes and OMP:
   landmarks.
 - The Block I and university wordmark are inline SVG marked `aria-hidden`; the
   link carries the accessible name. The IOPN wordmark image has the site name as
-  its alt text. White on `#13294b` has a contrast ratio of 14.5:1, and the
-  orange ring 4.1:1.
+  its alt text. Its letters (`#0d182e`) on white have a contrast ratio of
+  17.7:1 and the orange ring (`#f16624`) 3.15:1. The pale dashes are
+  decorative, and logotypes are exempt from WCAG text contrast in any case.
 - Focus styles are visible on both the light (header/unit) and dark (campus)
   sections.
 
@@ -228,8 +229,8 @@ GPL-3.0 (see `LICENSE`). The Block I and wordmark SVG paths in
 [`ilw-header`](https://github.com/web-illinois/ilw-header) component (MIT). The
 marks themselves are University of Illinois trademarks, used per
 [brand.illinois.edu](https://brand.illinois.edu/). The IOPN wordmark
-(`images/iopn-wordmark-white.svg`) belongs to the Illinois Open Publishing
-Network and is used with its approval.
+(`images/iopn-wordmark-color.svg`, `images/iopn-wordmark-white.svg`) belongs
+to the Illinois Open Publishing Network and is used with its approval.
 
 ## Notes
 

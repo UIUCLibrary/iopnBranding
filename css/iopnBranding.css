@@ -94,19 +94,18 @@
 	color: var(--iopn-brand-altgeld);
 }
 
-/* IOPN wordmark used as the site name. It is only ever shown white on an
-   Illini-blue field, so it sits in its own box like the Block I. */
+/* IOPN wordmark (full colour, for the white header) used as the site name.
+   images/iopn-wordmark-white.svg is the version for dark backgrounds. */
 .iopn-brand .iopn-brand__site-mark {
 	display: block;
-	box-sizing: content-box;
 	width: auto;
-	max-width: calc(100vw - 84px);
+	max-width: 100%;
 	height: 30px;
 	margin: 6px 0 0;
-	padding: 10px 14px;
+	padding: 0;
 	border: 0;
 	border-radius: 0;
-	background: #13294b;
+	background: none;
 	vertical-align: top;
 }
 
