@@ -33,6 +33,9 @@
 			{fbvElement type="text" id="siteName" value=$siteName label="plugins.generic.iopnBranding.settings.name" required=true inline=true size=$fbvStyles.size.MEDIUM}
 			{fbvElement type="text" id="siteUrl" value=$siteUrl label="plugins.generic.iopnBranding.settings.url" required=true inline=true size=$fbvStyles.size.MEDIUM}
 		{/fbvFormSection}
+		{fbvFormSection list=true}
+			{fbvElement type="checkbox" id="showSiteMark" value="1" checked=$showSiteMark label="plugins.generic.iopnBranding.settings.showSiteMark"}
+		{/fbvFormSection}
 
 		{fbvFormSection title="plugins.generic.iopnBranding.settings.primaryUnit" description="plugins.generic.iopnBranding.settings.primaryUnit.description" required=true}
 			{fbvElement type="text" id="primaryUnitName" value=$primaryUnitName label="plugins.generic.iopnBranding.settings.name" required=true inline=true size=$fbvStyles.size.MEDIUM}

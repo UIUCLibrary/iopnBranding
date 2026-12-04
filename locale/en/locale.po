@@ -82,6 +82,9 @@ msgstr "The local site named in the university header and footer."
 msgid "plugins.generic.iopnBranding.settings.siteName.required"
 msgstr "A site name is required."
 
+msgid "plugins.generic.iopnBranding.settings.showSiteMark"
+msgstr "Show the IOPN wordmark in place of the site name in the header (its alternative text is the site name)"
+
 msgid "plugins.generic.iopnBranding.settings.primaryUnit"
 msgstr "Parent unit"
 

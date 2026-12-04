@@ -15,7 +15,7 @@
 		</a>
 		<div class="iopn-brand__identity">
 			<a class="iopn-brand__primary-unit" href="{$iopnBranding.primaryUnitUrl|escape}">{$iopnBranding.primaryUnitName|escape}</a>
-			<a class="iopn-brand__site-name" href="{$iopnBranding.siteUrl|escape}">{$iopnBranding.siteName|escape}</a>
+			<a class="iopn-brand__site-name" href="{$iopnBranding.siteUrl|escape}">{if $iopnBranding.siteMarkUrl}<img class="iopn-brand__site-mark" src="{$iopnBranding.siteMarkUrl|escape}" alt="{$iopnBranding.siteName|escape}" width="103" height="30">{else}{$iopnBranding.siteName|escape}{/if}</a>
 		</div>
 	</div>
 </header>

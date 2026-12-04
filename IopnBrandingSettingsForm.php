@@ -30,6 +30,7 @@ class IopnBrandingSettingsForm extends Form
     public const TEXT_FIELDS = [
         'brandMode',
         'staticThemes',
+        'siteName',
         'siteUrl',
         'primaryUnitName',
         'primaryUnitUrl',
@@ -42,6 +43,7 @@ class IopnBrandingSettingsForm extends Form
     ];
 
     public const BOOL_FIELDS = [
+        'showSiteMark',
         'cookieConsent',
         'hidePkpBrandLogo',
         'restrictRegistrationToEdu',

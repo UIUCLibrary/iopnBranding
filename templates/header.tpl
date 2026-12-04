@@ -12,7 +12,7 @@
 	{if $iopnBranding.mode == "toolkit"}
 		<ilw-header menu="none" source="{$iopnBranding.utmSource|escape}">
 			<a slot="primary-unit" href="{$iopnBranding.primaryUnitUrl|escape}">{$iopnBranding.primaryUnitName|escape}</a>
-			<a slot="site-name" href="{$iopnBranding.siteUrl|escape}">{$iopnBranding.siteName|escape}</a>
+			<a slot="site-name" href="{$iopnBranding.siteUrl|escape}">{if $iopnBranding.siteMarkUrl}<img class="iopn-brand__site-mark" src="{$iopnBranding.siteMarkUrl|escape}" alt="{$iopnBranding.siteName|escape}" width="103" height="30">{else}{$iopnBranding.siteName|escape}{/if}</a>
 		</ilw-header>
 		<noscript>{include file=$iopnBranding.staticHeaderTemplate}</noscript>
 	{else}

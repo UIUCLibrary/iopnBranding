@@ -94,6 +94,36 @@
 	color: var(--iopn-brand-altgeld);
 }
 
+/* IOPN wordmark used as the site name. It is only ever shown white on an
+   Illini-blue field, so it sits in its own box like the Block I. */
+.iopn-brand .iopn-brand__site-mark {
+	display: block;
+	box-sizing: content-box;
+	width: auto;
+	max-width: calc(100vw - 84px);
+	height: 30px;
+	margin: 6px 0 0;
+	padding: 10px 14px;
+	border: 0;
+	border-radius: 0;
+	background: #13294b;
+	vertical-align: top;
+}
+
+/* Keep the university footer at the bottom of short pages (the old
+   .pkp_structure_content { min-height: 70vh } rule did this in the default
+   theme only). Applies only to pages the plugin injected a footer into. */
+body:has(> .iopn-brand--footer) {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
+}
+
+body > .iopn-brand--footer {
+	margin-top: auto;
+}
+
 /* IOPN link columns, inside ilw-footer's freeform area or the hand-coded footer. */
 .iopn-brand .iopn-brand__footer-menus {
 	display: grid;

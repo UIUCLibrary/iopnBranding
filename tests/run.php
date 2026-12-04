@@ -10,12 +10,31 @@
  * Run with: php tests/run.php
  */
 
+namespace PKP\plugins {
+    // Minimal stand-ins so the plugin classes can be loaded without OJS/OMP.
+    if (!class_exists(GenericPlugin::class)) {
+        abstract class GenericPlugin
+        {
+        }
+    }
+}
+
+namespace PKP\form {
+    if (!class_exists(Form::class)) {
+        class Form
+        {
+        }
+    }
+}
+
 namespace {
     $base = dirname(__DIR__);
     require $base . '/classes/LinkListParser.php';
     require $base . '/classes/RegistrationEmailPolicy.php';
     require $base . '/classes/BrandingInjector.php';
     require $base . '/classes/CampusFooter.php';
+    require $base . '/IopnBrandingPlugin.php';
+    require $base . '/IopnBrandingSettingsForm.php';
 }
 
 namespace APP\plugins\generic\iopnBranding\tests {
@@ -24,6 +43,8 @@ namespace APP\plugins\generic\iopnBranding\tests {
     use APP\plugins\generic\iopnBranding\classes\CampusFooter;
     use APP\plugins\generic\iopnBranding\classes\LinkListParser;
     use APP\plugins\generic\iopnBranding\classes\RegistrationEmailPolicy;
+    use APP\plugins\generic\iopnBranding\IopnBrandingPlugin;
+    use APP\plugins\generic\iopnBranding\IopnBrandingSettingsForm;
 
     $failures = 0;
     $count = 0;
@@ -88,6 +109,14 @@ namespace APP\plugins\generic\iopnBranding\tests {
     $check('garbage response falls back', CampusFooter::normalize('nope') === ['sections' => [], 'legal' => CampusFooter::FALLBACK_LEGAL]);
     $check('utm appended', CampusFooter::withUtm('https://illinois.edu/', 'IOPN', 'Footer') === 'https://illinois.edu/?utm_source=IOPN&utm_medium=web&utm_campaign=Footer');
     $check('utm with query and fragment', CampusFooter::withUtm('https://x.edu/a?b=1#c', 'IOPN', 'Footer') === 'https://x.edu/a?b=1&utm_source=IOPN&utm_medium=web&utm_campaign=Footer#c');
+
+    // Every setting is editable in the form, and every form field is a known setting.
+    $formFields = array_merge(IopnBrandingSettingsForm::TEXT_FIELDS, IopnBrandingSettingsForm::BOOL_FIELDS);
+    $settings = array_keys(IopnBrandingPlugin::DEFAULT_SETTINGS);
+    sort($formFields);
+    sort($settings);
+    $check('form fields match settings', $formFields === $settings);
+    $check('theme list parsing', IopnBrandingPlugin::parseThemeList(" bootstrap3, immersion\nfoo ") === ['bootstrap3', 'immersion', 'foo']);
 
     echo ($count - $failures) . "/{$count} checks passed\n";
     exit($failures ? 1 : 0);

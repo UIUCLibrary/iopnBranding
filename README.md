@@ -10,11 +10,13 @@ tags** and patch upgrades become a plain checkout.
 What it does on public (frontend) pages:
 
 - Adds the university header (Block I, "University of Illinois Urbana-Champaign",
-  parent unit, site name) above the active theme's own header.
+  parent unit, and the IOPN wordmark as the site name) above the active theme's
+  own header.
 - Adds the university footer (IOPN unit section and link columns, the
   required university section, and privacy/copyright/accessibility links) below
   the active theme's own footer. The theme's footer, including each journal's or
   press's own "page footer" content, is left as it is.
+- Keeps the university footer at the bottom of the window on short pages.
 - Sets the favicon, unless the journal or press uploaded its own.
 - Optionally hides the "About this Publishing System" (OJS/OMP) logo in theme footers.
 
@@ -67,10 +69,11 @@ upstream tags:
 |---|---|---|
 | Rendering | Illinois Web Toolkit components | Alternatives: hand-coded header/footer served by the plugin (no third-party JS), or no header/footer. |
 | Themes that always use the hand-coded header and footer | `bootstrap3` | See [Toolkit isolation](#toolkit-isolation). |
-| Site name / URL | Illinois Open Publishing Network, `https://iopn.library.illinois.edu/` | |
+| Site name / URL | Illinois Open Publishing Network, `https://iopn.library.illinois.edu/` | The name is also the wordmark's alternative text. |
+| Show the IOPN wordmark in place of the site name | on | The white wordmark (`images/iopn-wordmark-white.svg`) on an Illini-blue (`#13294b`) box, linked to the site URL. The wordmark is only ever shown white on navy. |
 | Parent unit / URL | University Library, `https://www.library.illinois.edu/` | |
 | Footer link columns | IOPN's current four columns (About, Publishing Without Walls, Windsor & Downs, IOPN Journals) | Plain text: `# Heading` lines, then `Label \| https://...` lines. Only http(s) and mailto URLs are accepted. |
-| Mailing address, email, phone | empty | **Not set**: see [Open questions](#open-questions). Each is omitted when blank. |
+| Mailing address, email, phone | empty | To be filled in later. Each is omitted when blank. |
 | Social media links | empty | `Label \| https://...` per line. |
 | Show the campus cookie notice (OneTrust) | on | Toolkit rendering only. The Toolkit footer loads the campus OneTrust notice unless this is turned off. |
 | Hide the "About this Publishing System" logo | on | Matches production, where the logo was removed from every theme. |
@@ -135,6 +138,27 @@ the hand-coded header and footer is shown. The hand-coded footer's university
 links come from the server-side cached copy of `api.brand.illinois.edu/footer`,
 with privacy/copyright/accessibility fallbacks built in.
 
+### Sticky footer
+
+The old default-theme CSS (`.pkp_structure_content { min-height: 70vh }`) kept
+the footer from ending mid-window on short pages. The plugin does this for every
+theme without touching theme elements: on pages it injected a footer into,
+`body` becomes a `min-height: 100vh` flex column and the plugin's footer gets
+`margin-top: auto`. Any spare space therefore appears between the theme's own
+footer and the university footer.
+
+Measured against the plugin disabled, with the logo option off so only this
+rule differs, in all four themes and OMP:
+
+- No native element's position or size changed, apart from the cases below.
+- `html` and `body` heights and the `body` flex properties differ, as intended.
+- Direct children of `body` report `min-height: auto` instead of `0px`, the
+  default for flex items, with no layout effect.
+- Flex items don't let a child's top margin collapse through them. On the
+  Immersion and Health Sciences search pages, the transparent, borderless main
+  container box therefore starts 56px or 19px higher and is that much taller.
+  Its contents don't move, so nothing changes visibly.
+
 ### Accessibility
 
 - A "Skip to main content" link is the first focusable element on the page. With
@@ -144,8 +168,10 @@ with privacy/copyright/accessibility fallbacks built in.
   Illinois header" / "… footer"). This keeps the Toolkit's internal
   `<header>`/`<footer>` from duplicating the theme's banner and contentinfo
   landmarks.
-- Brand logos are inline SVG marked `aria-hidden`; the link carries the
-  accessible name.
+- The Block I and university wordmark are inline SVG marked `aria-hidden`; the
+  link carries the accessible name. The IOPN wordmark image has the site name as
+  its alt text. White on `#13294b` has a contrast ratio of 14.5:1, and the
+  orange ring 4.1:1.
 - Focus styles are visible on both the light (header/unit) and dark (campus)
   sections.
 
@@ -180,7 +206,7 @@ frontend page, a backend page and the registration form.
 
 `tests/run.php` covers the logic that doesn't need OJS: link-list parsing and
 URL allow-listing, the `.edu` rule, HTML injection, and campus-footer
-normalisation and UTM handling.
+normalisation and UTM handling, and that every setting has a form field.
 
 The plugin was also exercised end-to-end on local installs of OJS 3.5.0-6 and
 OMP 3.5.0-6 (PHP 8.2, MySQL 5.7) with the default, Bootstrap 3, Immersion and
@@ -188,8 +214,8 @@ Health Sciences themes:
 
 - With the plugin enabled, each frontend page's HTML equalled the disabled
   page's HTML plus only the injected header, footer and asset tags.
-- Computed styles of every theme element matched the disabled run, except the
-  hidden PKP logo.
+- Computed styles and positions of every theme element matched the disabled
+  run, except the hidden PKP logo and the sticky-footer effects described above.
 - Backend pages contained nothing from the plugin.
 - The registration rule, its toggle and the settings form worked.
 - axe-core 4.10 reported no WCAG 2.2 A/AA or best-practice violations from the
@@ -201,22 +227,18 @@ GPL-3.0 (see `LICENSE`). The Block I and wordmark SVG paths in
 `templates/partials/` are taken from the Illinois Web Toolkit
 [`ilw-header`](https://github.com/web-illinois/ilw-header) component (MIT). The
 marks themselves are University of Illinois trademarks, used per
-[brand.illinois.edu](https://brand.illinois.edu/).
+[brand.illinois.edu](https://brand.illinois.edu/). The IOPN wordmark
+(`images/iopn-wordmark-white.svg`) belongs to the Illinois Open Publishing
+Network and is used with its approval.
 
-## Open questions
+## Notes
 
 - **Contact details.** IOPN's mailing address, email and phone (and any social
-  accounts) for the footer's unit section are left blank: they weren't in the old
-  footer and must not be guessed. The brand standard expects contact information
-  here.
-- **Favicon.** The brand asks for the Block I on all university sites, so that
-  is the default. The IOPN favicon is still available as a setting.
-- **IOPN logo.** The old header showed an IOPN logo image. Brand headers use the
-  site name as text, so the image is no longer used.
-- **Cookie notice.** The Toolkit footer adds the campus OneTrust notice. Confirm
-  this is wanted on IOPN's journal and press sites.
-- **Footer headings.** The link-column headings changed from upper case to title
-  case.
-- The old CSS also set `.pkp_structure_content { min-height: 70vh }` in the
-  default theme to stop short pages from showing a gap below the footer. That
-  restyles a theme element, so it was not carried over.
+  accounts) are blank until IOPN supplies them through the settings. The brand
+  standard expects contact information in the footer.
+- **Favicon.** The default is the Block I, as the brand asks. The IOPN favicon
+  is still available as a setting.
+- **Cookie notice.** The campus OneTrust notice is on, as the Toolkit footer
+  does by default.
+- **Footer headings.** The link-column headings use title case rather than the
+  old upper case.

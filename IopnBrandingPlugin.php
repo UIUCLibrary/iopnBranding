@@ -102,6 +102,7 @@ class IopnBrandingPlugin extends GenericPlugin
         'staticThemes' => 'bootstrap3',
         'siteName' => 'Illinois Open Publishing Network',
         'siteUrl' => 'https://iopn.library.illinois.edu/',
+        'showSiteMark' => true,
         'primaryUnitName' => 'University Library',
         'primaryUnitUrl' => 'https://www.library.illinois.edu/',
         'footerLinks' => self::DEFAULT_FOOTER_LINKS,
@@ -427,6 +428,9 @@ class IopnBrandingPlugin extends GenericPlugin
             'skipTargetId' => self::SKIP_TARGET_ID,
             'siteName' => (string) $this->getBrandSetting('siteName'),
             'siteUrl' => (string) $this->getBrandSetting('siteUrl'),
+            'siteMarkUrl' => $this->getBrandSetting('showSiteMark')
+                ? Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/images/iopn-wordmark-white.svg'
+                : '',
             'primaryUnitName' => (string) $this->getBrandSetting('primaryUnitName'),
             'primaryUnitUrl' => (string) $this->getBrandSetting('primaryUnitUrl'),
             'address' => trim((string) $this->getBrandSetting('contactAddress')),
