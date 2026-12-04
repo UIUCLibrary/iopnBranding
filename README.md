@@ -190,6 +190,18 @@ The message is deliberately vague, like the old one: "Please contact this site's
 technical support contact." (It previously said "the journal's", which was wrong
 on OMP.)
 
+## Releases
+
+Releases follow PKP's plugin versioning convention:
+
+- `version.xml` `<release>` is `3.5.0.N`, and each release is tagged `v3_5_0-N`.
+- Development happens on `main`. A `stable-3_5_0` branch is created when 3.6
+  work starts.
+- One tag covers both OJS and OMP on the same line.
+- Release notes state the exact OJS/OMP patch release tested (for example
+  `3.5.0-6`).
+- Deployment pins the tag in the PKP plugin manifest in `UIUCLibrary/ansible-nix`.
+
 ## Upgrading OJS/OMP
 
 Patch upgrades no longer touch this plugin. After a minor or major upgrade,
