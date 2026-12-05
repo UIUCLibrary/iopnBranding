@@ -77,6 +77,8 @@ class IopnBrandingPlugin extends GenericPlugin
     /** The Library's own footer details, matching library.illinois.edu. */
     public const LIBRARY_ADDRESS = "1408 W. Gregory Dr.\nUrbana, IL 61801";
     public const LIBRARY_PHONE = '217-333-2290';
+    public const LIBRARY_SITE_NAME = 'Main Library Information';
+    public const LIBRARY_SITE_URL = 'https://www.library.illinois.edu/';
 
     /** The Library's own social accounts, as library.illinois.edu lists them. */
     public const LIBRARY_SOCIAL_LINKS = <<<'LINKS'
@@ -139,6 +141,8 @@ LINKS;
     private const SKIP_TARGET_ID = 'iopn-brand-skip-target';
 
     private bool $isBackendPage = false;
+    private bool $outputFilterRegistered = false;
+    private bool $injected = false;
     private ?string $pendingHeader = null;
     private ?string $pendingFooter = null;
 
@@ -465,12 +469,22 @@ LINKS;
         unset($link);
 
         $phone = trim((string) $this->getBrandSetting('contactPhone'));
+        $useLibraryContact = $this->getBrandSetting('contactSource') === self::CONTACT_LIBRARY;
 
         return [
             'mode' => $mode,
             'skipTargetId' => self::SKIP_TARGET_ID,
             'siteName' => (string) $this->getBrandSetting('siteName'),
             'siteUrl' => (string) $this->getBrandSetting('siteUrl'),
+            // The footer names the Library while its own details are shown, as library.illinois.edu does.
+            // The header keeps the site's own name, which labels the IOPN wordmark.
+            'footerSiteName' => $useLibraryContact
+                ? self::LIBRARY_SITE_NAME
+                : (string) $this->getBrandSetting('siteName'),
+            'footerSiteUrl' => $useLibraryContact
+                ? self::LIBRARY_SITE_URL
+                : (string) $this->getBrandSetting('siteUrl'),
+            'useLibraryContact' => $useLibraryContact,
             'siteMarkUrl' => $this->getBrandSetting('showSiteMark')
                 ? Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/images/iopn-wordmark-color.svg'
                 : '',

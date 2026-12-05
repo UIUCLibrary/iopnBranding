@@ -11,13 +11,13 @@
 <section class="iopn-brand iopn-brand--footer iopn-brand--{$iopnBranding.mode|escape}" aria-label="{translate|escape key="plugins.generic.iopnBranding.universityFooter"}">
 	{if $iopnBranding.mode == "toolkit"}
 		<ilw-footer source="{$iopnBranding.utmSource|escape}">
-			<p slot="site-name"><a href="{$iopnBranding.siteUrl|escape}">{$iopnBranding.siteName|escape}</a></p>
+			<p slot="site-name"><a href="{$iopnBranding.footerSiteUrl|escape}">{$iopnBranding.footerSiteName|escape}</a></p>
 
 			{if $iopnBranding.socialLinks}
 				<nav slot="social" aria-label="{translate|escape key="plugins.generic.iopnBranding.socialMedia"}">
 					<ul>
 						{foreach from=$iopnBranding.socialLinks item=link}
-							<li><a href="{$link.url|escape}">{$link.label|escape}</a></li>
+							<li><a href="{$link.url|escape}" data-service="{$link.label|lower|escape}">{$link.label|escape}</a></li>
 						{/foreach}
 					</ul>
 				</nav>

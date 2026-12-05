@@ -128,6 +128,20 @@ namespace APP\plugins\generic\iopnBranding\tests {
     $check('contact source validated', in_array(IopnBrandingPlugin::CONTACT_LIBRARY, IopnBrandingPlugin::CONTACT_SOURCES, true)
         && in_array(IopnBrandingPlugin::CONTACT_CUSTOM, IopnBrandingPlugin::CONTACT_SOURCES, true));
 
+    // While the Library's details are shown it is named as the Library, and the header keeps the site's own name.
+    $check('Library footer name', IopnBrandingPlugin::LIBRARY_SITE_NAME === 'Main Library Information');
+    $footer = (string) file_get_contents(__DIR__ . '/../templates/footer.tpl');
+    $staticFooter = (string) file_get_contents(__DIR__ . '/../templates/partials/staticFooter.tpl');
+    $header = (string) file_get_contents(__DIR__ . '/../templates/header.tpl');
+    $check('footers use the Library-aware name', str_contains($footer, 'footerSiteName')
+        && str_contains($staticFooter, 'footerSiteName'));
+    $check('header keeps the site name', str_contains($header, '$iopnBranding.siteName')
+        && !str_contains($header, 'footerSiteName'));
+
+    // The Toolkit draws each social site's round icon from data-service alone.
+    $check('social links carry the icon hook', str_contains($footer, 'data-service="{$link.label|lower|escape}"')
+        && str_contains($staticFooter, 'data-service="{$link.label|lower|escape}"'));
+
     echo ($count - $failures) . "/{$count} checks passed\n";
     exit($failures ? 1 : 0);
 }

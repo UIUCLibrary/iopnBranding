@@ -15,13 +15,13 @@
 	<div class="iopn-brand__footer-unit">
 		<div class="iopn-brand__inner iopn-brand__footer-grid">
 			<div class="iopn-brand__footer-identity">
-				<p class="iopn-brand__footer-site-name"><a href="{$iopnBranding.siteUrl|escape}">{$iopnBranding.siteName|escape}</a></p>
+				<p class="iopn-brand__footer-site-name"><a href="{$iopnBranding.footerSiteUrl|escape}">{$iopnBranding.footerSiteName|escape}</a></p>
 
 				{if $iopnBranding.socialLinks}
 					<nav class="iopn-brand__social" aria-label="{translate|escape key="plugins.generic.iopnBranding.socialMedia"}">
 						<ul>
 							{foreach from=$iopnBranding.socialLinks item=link}
-								<li><a href="{$link.url|escape}">{$link.label|escape}</a></li>
+								<li><a href="{$link.url|escape}" data-service="{$link.label|lower|escape}">{$link.label|escape}</a></li>
 							{/foreach}
 						</ul>
 					</nav>
