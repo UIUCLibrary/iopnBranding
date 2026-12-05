@@ -30,3 +30,22 @@ jobs:
             gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" \
               --notes "Tested against OJS/OMP 3.5.0-X. Edit these notes to record the exact patch release tested."
           fi
+
+      # Tells ansible-nix that a new release exists, so it can open (never
+      # merge) a PR bumping the plugin pin. Inert until the secret is set:
+      # the receiver workflow isn't built yet, and pointing at a missing token
+      # would only fail the release run.
+      - name: Notify ansible-nix of the new pin
+        if: ${{ secrets.ANSIBLE_NIX_DISPATCH_TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.ANSIBLE_NIX_DISPATCH_TOKEN }}
+        run: |
+          tarball="iopnBranding-$GITHUB_REF_NAME.tar.gz"
+          # tools/package.sh already wrote this; no need to rehash.
+          sha256=$(cut -d' ' -f1 "dist/$tarball.sha256")
+          gh api repos/UIUCLibrary/ansible-nix/dispatches \
+            -f event_type=iopn-plugin-release \
+            -F client_payload[plugin]=iopnBranding \
+            -F client_payload[tag]="$GITHUB_REF_NAME" \
+            -F client_payload[url]="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$tarball" \
+            -F client_payload[sha256]="$sha256"

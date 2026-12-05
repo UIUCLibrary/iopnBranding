@@ -4,7 +4,9 @@
 # Produces iopnBranding-<tag>.tar.gz (single top-level iopnBranding/ directory,
 # runtime files only; see .gitattributes) and iopnBranding-<tag>.tar.gz.sha256.
 # Built with git archive from the tagged commit, so the same tag always gives
-# the same tar stream.
+# the same tar stream -- but NOT the same .tar.gz: GNU gzip (the release
+# runner) and Apple/BSD gzip compress it differently even with -n. Only the
+# sha256 of the release workflow's build matches the published .sha256.
 set -eu
 
 tag=${1:?usage: tools/package.sh <tag> [output-dir]}
