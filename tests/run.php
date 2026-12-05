@@ -118,6 +118,16 @@ namespace APP\plugins\generic\iopnBranding\tests {
     $check('form fields match settings', $formFields === $settings);
     $check('theme list parsing', IopnBrandingPlugin::parseThemeList(" bootstrap3, immersion\nfoo ") === ['bootstrap3', 'immersion', 'foo']);
 
+    // The footer uses the Library's own contact details unless a site switches to its own.
+    $check('contact defaults to the Library', IopnBrandingPlugin::DEFAULT_SETTINGS['contactSource'] === IopnBrandingPlugin::CONTACT_LIBRARY);
+    $check('Library address pre-filled', IopnBrandingPlugin::DEFAULT_SETTINGS['contactAddress'] === IopnBrandingPlugin::LIBRARY_ADDRESS);
+    $check('Library phone pre-filled', IopnBrandingPlugin::DEFAULT_SETTINGS['contactPhone'] === IopnBrandingPlugin::LIBRARY_PHONE);
+    $errors = [];
+    $socialLinks = LinkListParser::parseLinks(IopnBrandingPlugin::LIBRARY_SOCIAL_LINKS, $errors);
+    $check('Library social links parse', $errors === [] && count($socialLinks) === 4);
+    $check('contact source validated', in_array(IopnBrandingPlugin::CONTACT_LIBRARY, IopnBrandingPlugin::CONTACT_SOURCES, true)
+        && in_array(IopnBrandingPlugin::CONTACT_CUSTOM, IopnBrandingPlugin::CONTACT_SOURCES, true));
+
     echo ($count - $failures) . "/{$count} checks passed\n";
     exit($failures ? 1 : 0);
 }

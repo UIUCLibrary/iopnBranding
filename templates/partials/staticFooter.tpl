@@ -32,7 +32,7 @@
 						{if $iopnBranding.address}<p>{$iopnBranding.address|escape|nl2br}</p>{/if}
 						{if $iopnBranding.email}<p>{translate key="plugins.generic.iopnBranding.email"}: <a href="mailto:{$iopnBranding.email|escape}">{$iopnBranding.email|escape}</a></p>{/if}
 						{if $iopnBranding.phone}<p>{translate key="plugins.generic.iopnBranding.phone"}: <a href="{$iopnBranding.phoneHref|escape}" aria-label="{translate|escape key="plugins.generic.iopnBranding.phoneLabel" siteName=$iopnBranding.siteName phone=$iopnBranding.phone}">{$iopnBranding.phone|escape}</a></p>{/if}
-					</address>
+						</address>
 				{/if}
 
 				<p class="iopn-brand__footer-primary-unit"><a href="{$iopnBranding.primaryUnitUrl|escape}">{$iopnBranding.primaryUnitName|escape}</a></p>

@@ -35,6 +35,7 @@ class IopnBrandingSettingsForm extends Form
         'primaryUnitName',
         'primaryUnitUrl',
         'footerLinks',
+        'contactSource',
         'contactAddress',
         'contactEmail',
         'contactPhone',
@@ -58,6 +59,7 @@ class IopnBrandingSettingsForm extends Form
 
         $this->addCheck(new FormValidatorInSet($this, 'brandMode', 'required', 'plugins.generic.iopnBranding.settings.brandMode.invalid', $modes));
         $this->addCheck(new FormValidatorInSet($this, 'favicon', 'required', 'plugins.generic.iopnBranding.settings.favicon.invalid', $favicons));
+        $this->addCheck(new FormValidatorInSet($this, 'contactSource', 'required', 'plugins.generic.iopnBranding.settings.contactSource.invalid', IopnBrandingPlugin::CONTACT_SOURCES));
         $this->addCheck(new FormValidator($this, 'siteName', 'required', 'plugins.generic.iopnBranding.settings.siteName.required'));
         $this->addCheck(new FormValidatorUrl($this, 'siteUrl', 'required', 'plugins.generic.iopnBranding.settings.url.invalid'));
         $this->addCheck(new FormValidator($this, 'primaryUnitName', 'required', 'plugins.generic.iopnBranding.settings.primaryUnitName.required'));

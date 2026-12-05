@@ -39,7 +39,14 @@ class BrandingInjector
 
         $bodyClose = strripos($html, '</body>');
         if ($bodyClose === false || $bodyClose < $bodyOpenEnd) {
-            return $html;
+            // Some renderers hand Smarty output filters partial documents: the
+            // last chunk carries the tail of the page but never the closing
+            // </body> tag. In that case the end of the chunk is the end of the
+            // document, so the footer is appended there.
+            return substr($html, 0, $bodyOpenEnd)
+                . "\n" . $header . "\n"
+                . substr($html, $bodyOpenEnd)
+                . "\n" . $footer . "\n";
         }
 
         return substr($html, 0, $bodyOpenEnd)

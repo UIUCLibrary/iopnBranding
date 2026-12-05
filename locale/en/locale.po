@@ -119,7 +119,16 @@ msgid "plugins.generic.iopnBranding.settings.contact"
 msgstr "Contact information"
 
 msgid "plugins.generic.iopnBranding.settings.contact.description"
-msgstr "Shown in the footer's unit section. Leave blank to omit."
+msgstr "Shown in the footer's unit section. The University Library option uses the Library's own address, telephone number and social media accounts, and ignores the fields below."
+
+msgid "plugins.generic.iopnBranding.settings.contactSource.library"
+msgstr "University Library"
+
+msgid "plugins.generic.iopnBranding.settings.contactSource.custom"
+msgstr "Custom details"
+
+msgid "plugins.generic.iopnBranding.settings.contactSource.invalid"
+msgstr "Choose one of the options listed."
 
 msgid "plugins.generic.iopnBranding.settings.contactAddress"
 msgstr "Mailing address"

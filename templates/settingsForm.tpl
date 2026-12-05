@@ -52,6 +52,10 @@
 		{/fbvFormSection}
 
 		{fbvFormSection title="plugins.generic.iopnBranding.settings.contact" description="plugins.generic.iopnBranding.settings.contact.description"}
+			{fbvFormSection list="true"}
+				{fbvElement type="radio" id="contactSourceLibrary" name="contactSource" value="library" checked=$contactSource|compare:"library" label="plugins.generic.iopnBranding.settings.contactSource.library"}
+				{fbvElement type="radio" id="contactSourceCustom" name="contactSource" value="custom" checked=$contactSource|compare:"custom" label="plugins.generic.iopnBranding.settings.contactSource.custom"}
+			{/fbvFormSection}
 			{fbvElement type="textarea" id="contactAddress" value=$contactAddress label="plugins.generic.iopnBranding.settings.contactAddress" height=$fbvStyles.height.SHORT}
 			{fbvElement type="text" id="contactEmail" value=$contactEmail label="plugins.generic.iopnBranding.settings.contactEmail" inline=true size=$fbvStyles.size.MEDIUM}
 			{fbvElement type="text" id="contactPhone" value=$contactPhone label="plugins.generic.iopnBranding.settings.contactPhone" inline=true size=$fbvStyles.size.MEDIUM}

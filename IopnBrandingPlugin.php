@@ -70,6 +70,22 @@ class IopnBrandingPlugin extends GenericPlugin
     /** utm_source sent with links back to illinois.edu, as the Toolkit components do. */
     public const UTM_SOURCE = 'IOPN';
 
+    public const CONTACT_LIBRARY = 'library';
+    public const CONTACT_CUSTOM = 'custom';
+    public const CONTACT_SOURCES = [self::CONTACT_LIBRARY, self::CONTACT_CUSTOM];
+
+    /** The Library's own footer details, matching library.illinois.edu. */
+    public const LIBRARY_ADDRESS = "1408 W. Gregory Dr.\nUrbana, IL 61801";
+    public const LIBRARY_PHONE = '217-333-2290';
+
+    /** The Library's own social accounts, as library.illinois.edu lists them. */
+    public const LIBRARY_SOCIAL_LINKS = <<<'LINKS'
+Facebook | https://www.facebook.com/uillinoislibrary
+Instagram | https://www.instagram.com/uillinoislibrary/
+TikTok | https://www.tiktok.com/@uillinoislibrary
+Reddit | https://www.reddit.com/user/UIllinoisLibrary
+LINKS;
+
     /** Full-window file viewers that must not be wrapped in the university header/footer. */
     public const EXCLUDED_TEMPLATE_PATTERN = '/-(?:pdfJsViewer|htmlArticleGalley|htmlMonographFile):display\.tpl$/i';
 
@@ -96,6 +112,9 @@ class IopnBrandingPlugin extends GenericPlugin
         IOPN Journals Catalog | https://iopn.library.illinois.edu/journals/
         LINKS;
 
+    /** Settings whose blank values mean "use the default". */
+    public const BLANK_FALLBACK_SETTINGS = ['contactSource', 'contactAddress', 'contactPhone', 'socialLinks'];
+
     public const DEFAULT_SETTINGS = [
         'brandMode' => self::MODE_TOOLKIT,
         // Bootstrap 3 sets html { font-size: 10px }, which shrinks the Toolkit components' rem-based text.
@@ -106,10 +125,11 @@ class IopnBrandingPlugin extends GenericPlugin
         'primaryUnitName' => 'University Library',
         'primaryUnitUrl' => 'https://www.library.illinois.edu/',
         'footerLinks' => self::DEFAULT_FOOTER_LINKS,
-        'contactAddress' => '',
+        'contactSource' => self::CONTACT_LIBRARY,
+        'contactAddress' => self::LIBRARY_ADDRESS,
         'contactEmail' => '',
-        'contactPhone' => '',
-        'socialLinks' => '',
+        'contactPhone' => self::LIBRARY_PHONE,
+        'socialLinks' => self::LIBRARY_SOCIAL_LINKS,
         'cookieConsent' => true,
         'hidePkpBrandLogo' => true,
         'favicon' => self::FAVICON_ILLINOIS,
@@ -119,10 +139,8 @@ class IopnBrandingPlugin extends GenericPlugin
     private const SKIP_TARGET_ID = 'iopn-brand-skip-target';
 
     private bool $isBackendPage = false;
-    private bool $outputFilterRegistered = false;
-    private bool $injected = false;
-    private ?string $renderedHeader = null;
-    private ?string $renderedFooter = null;
+    private ?string $pendingHeader = null;
+    private ?string $pendingFooter = null;
 
     /**
      * @copydoc Plugin::register()
@@ -175,7 +193,15 @@ class IopnBrandingPlugin extends GenericPlugin
      */
     public function getBrandSetting(string $name): mixed
     {
-        return $this->getSetting(Application::SITE_CONTEXT_ID, $name) ?? (self::DEFAULT_SETTINGS[$name] ?? null);
+        $value = $this->getSetting(Application::SITE_CONTEXT_ID, $name);
+
+        // Blank contact fields fall back to the defaults, so sites that saved the
+        // settings form before the Library defaults existed still get them.
+        if (in_array($name, self::BLANK_FALLBACK_SETTINGS, true) && $value === '') {
+            $value = null;
+        }
+
+        return $value ?? (self::DEFAULT_SETTINGS[$name] ?? null);
     }
 
     /**
@@ -189,6 +215,11 @@ class IopnBrandingPlugin extends GenericPlugin
 
     /**
      * Register frontend assets and pre-render the header and footer for the page being displayed.
+     *
+     * The header and footer are carried on $output (a by-reference argument of
+     * the TemplateManager::display hook) and emitted here. The output filter is
+     * registered for the page being displayed; the final chunk of the rendered
+     * document carries the branding.
      */
     public function handleTemplateDisplay(string $hookName, array $args): bool
     {
@@ -197,26 +228,37 @@ class IopnBrandingPlugin extends GenericPlugin
         $template = $args[1];
         $request = Application::get()->getRequest();
 
+        $this->pendingHeader = $this->pendingFooter = null;
+        $this->injected = false;
+
         if (
             $this->isBackendPage
             || !($request->getRouter() instanceof PKPPageRouter)
             || !is_string($template)
             || preg_match(self::EXCLUDED_TEMPLATE_PATTERN, $template)
         ) {
-            $this->renderedHeader = $this->renderedFooter = null;
             return Hook::CONTINUE;
         }
 
         $mode = $this->getMode($request);
-        $this->registerAssets($templateMgr, $request, $mode);
 
-        if ($mode === self::MODE_NONE || $this->injected) {
+        if ($mode === self::MODE_NONE) {
+            $this->registerAssets($templateMgr, $request, $mode);
             return Hook::CONTINUE;
         }
 
         $templateMgr->assign('iopnBranding', $this->getTemplateData($mode));
-        $this->renderedHeader = $templateMgr->fetch($this->getTemplateResource('header.tpl'));
-        $this->renderedFooter = $templateMgr->fetch($this->getTemplateResource('footer.tpl'));
+        $header = $templateMgr->fetch($this->getTemplateResource('header.tpl'));
+        $footer = $templateMgr->fetch($this->getTemplateResource('footer.tpl'));
+
+        if ($header === '' || $footer === '') {
+            $this->registerAssets($templateMgr, $request, $mode);
+            return Hook::CONTINUE;
+        }
+
+        $this->registerAssets($templateMgr, $request, $mode);
+        $this->pendingHeader = $header;
+        $this->pendingFooter = $footer;
 
         if (!$this->outputFilterRegistered) {
             $templateMgr->registerFilter('output', [$this, 'injectBranding'], 'iopnBrandingInjectBranding');
@@ -227,27 +269,28 @@ class IopnBrandingPlugin extends GenericPlugin
     }
 
     /**
-     * Smarty output filter. Only complete frontend documents (those that
-     * printed this plugin's frontend stylesheet) are modified, and only once.
+     * Smarty output filter. Only the document chunk that printed this plugin's
+     * frontend stylesheet is modified, and only once per request.
      *
      * @param mixed $smartyTemplate
      */
     public function injectBranding(string $output, $smartyTemplate = null): string
     {
-        if ($this->injected || $this->renderedHeader === null) {
+        if ($this->injected || $this->pendingHeader === null) {
             return $output;
         }
 
         $result = BrandingInjector::inject(
             $output,
-            $this->renderedHeader,
-            (string) $this->renderedFooter,
+            $this->pendingHeader,
+            (string) $this->pendingFooter,
             $this->getPluginPath() . '/css/iopnBranding.css'
         );
 
         if ($result !== $output) {
             $this->injected = true;
         }
+
         return $result;
     }
 
