@@ -229,10 +229,54 @@ runs the tests, builds `iopnBranding-v3_5_0-N.tar.gz` with `tools/package.sh`,
 and attaches it and its `.sha256` to the GitHub release. Edit the release
 notes to record the OJS/OMP patch release tested.
 
+### Pinning the new release in ansible-nix
+
+A tag does not deploy anything by itself. Until the bump described below is
+automated (see "Automated pinning" at the end of this section), a human has to
+do it in a PR to `UIUCLibrary/ansible-nix`:
+
+In `vars/pkp-releases.yml`, find the `iopnBranding` entry under
+`pkp_plugin_manifests.ojs` (search for `name: iopnBranding`) and update three
+lines:
+
+```yaml
+      - name: iopnBranding
+        category: generic
+        source: url
+        url: https://github.com/UIUCLibrary/iopnBranding/releases/download/v3_5_0-N/iopnBranding-v3_5_0-N.tar.gz
+        sha256: <the sha256 from the release's .sha256 asset, or `PKP_UPGRADE_CHECKSUM`>
+```
+
+All three move together. The tag in the URL path and the tag in the filename
+must match, or the download 404s — and a hand edit is an easy place to get one
+of them wrong, so re-read the entry after editing. The sha256 comes from the
+`.sha256` asset on the GitHub release. The upgrade play compares it when it
+downloads the tarball; if it disagrees, the run stops before touching the
+site. Check the YAML still parses (`python -c 'import yaml,sys;
+yaml.safe_load(open(sys.argv[1]))' vars/pkp-releases.yml`) before opening the
+PR. `main` is never tracked — only tags are deployed.
+
+Keep the comments above the entry: they explain why the plugin is installed
+but disabled by default.
+
+**Automated pinning.** The `Release` workflow can open that PR for you. It
+already posts a `repository_dispatch` (`event_type: iopn-plugin-release`) with
+`plugin`, `tag`, `url` and `sha256`, but it only fires when the
+`ANSIBLE_NIX_DISPATCH_TOKEN` secret exists, and no receiver in ansible-nix
+handles it yet. Wiring up the rest needs a GitHub App with write access to
+`ansible-nix`, which is an IMS decision. Tracked in this repo's issues.
+
 `tools/package.sh <tag>` can also be run locally; the tarball goes to `dist/`.
 It uses `git archive`, so the contents come from the tag (only runtime
 files; see `.gitattributes`), and the script fails if the tag and `version.xml`
 disagree.
+
+The `.tar` inside is reproducible, but **the `.tar.gz` is not**. `gzip -n` omits
+the timestamp, yet GNU gzip (the release runner) and Apple/BSD gzip still
+produce different deflate output from the same input. Running
+`tools/package.sh` locally therefore yields a different sha256 from the
+published `.sha256`, even though every file inside is identical. Always take
+the hash from the release's `.sha256` asset, never from a local build.
 
 ## Upgrading OJS/OMP
 
