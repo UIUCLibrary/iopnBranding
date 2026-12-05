@@ -71,16 +71,36 @@ upstream tags:
 | Themes that always use the hand-coded header and footer | `bootstrap3` | See [Toolkit isolation](#toolkit-isolation). |
 | Site name / URL | Illinois Open Publishing Network, `https://iopn.library.illinois.edu/` | The name is also the wordmark's alternative text. |
 | Show the IOPN wordmark in place of the site name | on | The full-colour wordmark (`images/iopn-wordmark-color.svg`) directly on the white header, linked to the site URL. `images/iopn-wordmark-white.svg` is kept for dark backgrounds. |
-| Parent unit / URL | University Library, `https://www.library.illinois.edu/` | |
+| Parent unit / URL | University Library, `https://www.library.illinois.edu/` | Shown in the header. In the footer it is dropped when the Library's own details are shown, because the footer heading already names the Library. |
 | Footer link columns | IOPN's current four columns (About, Publishing Without Walls, Windsor & Downs, IOPN Journals) | Plain text: `# Heading` lines, then `Label \| https://...` lines. Only http(s) and mailto URLs are accepted. |
-| Mailing address, email, phone | empty | To be filled in later. Each is omitted when blank. |
-| Social media links | empty | `Label \| https://...` per line. |
+| Contact details to show | University Library | **University Library** shows the Library's own address, telephone number and social accounts, and names the footer "Main Library Information". **Custom** uses the three fields below instead. See [University Library details](#university-library-details). |
+| Mailing address, email, phone | `1408 W. Gregory Dr., Urbana, IL 61801`; no email; `217-333-2290` | Custom mode only. Each is omitted when blank. |
+| Social media links | Facebook, Instagram, TikTok, Reddit (`https://www.facebook.com/uillinoislibrary` and the Library's other accounts) | `Label \| https://...` per line. The label picks the Toolkit's icon, so use the service's name (`Facebook`, `Mastodon`, ...). Custom mode only. |
 | Show the campus cookie notice (OneTrust) | on | Toolkit rendering only. The Toolkit footer loads the campus OneTrust notice unless this is turned off. |
 | Hide the "About this Publishing System" logo | on | Matches production, where the logo was removed from every theme. |
 | Favicon | University Block I | Or the bundled IOPN favicon, or unchanged. A favicon uploaded by a journal or press always wins, as it did on production. |
 | Only allow self-registration with a .edu email | on | Matches production. |
 
 Settings are stored as site-level plugin settings (`context_id` NULL).
+
+### University Library details
+
+"University Library" is the default because IOPN sits inside the Library, so a
+site needs no contact details of its own. In this mode the footer:
+
+- is headed **Main Library Information**, linked to `https://www.library.illinois.edu/`;
+- shows `1408 W. Gregory Dr., Urbana, IL 61801` and `217-333-2290`;
+- lists the Library's Facebook, Instagram, TikTok and Reddit accounts, each
+  with the Toolkit's round icon.
+
+The header is unaffected: it keeps the site's own name, which labels the IOPN
+wordmark. Selecting "Custom" restores the three contact fields and the social
+links below, and the footer is headed with the site name.
+
+The social icon comes from the Toolkit, which draws a round icon for any link
+carrying a `data-service` attribute naming a service it knows. The plugin sets
+that attribute from the link's label, so write `Facebook`, not `Our Facebook`.
+A label the Toolkit doesn't recognise still renders, as a plain link.
 
 ## Design
 
