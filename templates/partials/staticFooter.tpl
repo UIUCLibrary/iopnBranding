@@ -35,7 +35,10 @@
 						</address>
 				{/if}
 
-				<p class="iopn-brand__footer-primary-unit"><a href="{$iopnBranding.primaryUnitUrl|escape}">{$iopnBranding.primaryUnitName|escape}</a></p>
+				{* While the Library's own details are shown the heading above already names it. *}
+				{if !$iopnBranding.useLibraryContact}
+					<p class="iopn-brand__footer-primary-unit"><a href="{$iopnBranding.primaryUnitUrl|escape}">{$iopnBranding.primaryUnitName|escape}</a></p>
+				{/if}
 			</div>
 
 			{if $iopnBranding.footerSections}

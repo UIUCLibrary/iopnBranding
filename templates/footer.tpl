@@ -31,7 +31,10 @@
 				</address>
 			{/if}
 
-			<p slot="primary-unit"><a href="{$iopnBranding.primaryUnitUrl|escape}">{$iopnBranding.primaryUnitName|escape}</a></p>
+			{* While the Library's own details are shown the heading above already names it. *}
+			{if !$iopnBranding.useLibraryContact}
+				<p slot="primary-unit"><a href="{$iopnBranding.primaryUnitUrl|escape}">{$iopnBranding.primaryUnitName|escape}</a></p>
+			{/if}
 
 			{if !$iopnBranding.cookieConsent}
 				{* Occupying the slot stops ilw-footer from loading the campus OneTrust cookie banner. *}
