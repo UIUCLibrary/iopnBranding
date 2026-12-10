@@ -1,0 +1,31 @@
+name: Lint workflows
+
+# A separate workflow on purpose: a syntax error in release.yml makes that
+# workflow unrunnable, so a lint step inside it could never report the error.
+# This file stays small so it is unlikely to break.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Catches the class of error that silently disabled Release for a week:
+      # `secrets` is not available in a step-level `if:` or `run:`, and using
+      # it there invalidates the whole file. GitHub reports that as "workflow
+      # file issue" with no jobs and no logs, so nothing points at the cause.
+      - name: Run actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color
