@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build a release tarball from a tag: tools/package.sh v3_5_0-N [output-dir]
+# Build a release tarball from a tag: tools/package.sh v3_4_0-N [output-dir]
 #
 # Produces iopnBranding-<tag>.tar.gz (single top-level iopnBranding/ directory,
 # runtime files only; see .gitattributes) and iopnBranding-<tag>.tar.gz.sha256.
@@ -14,7 +14,7 @@ outdir=${2:-dist}
 
 case "$tag" in
     v[0-9]*_[0-9]*_[0-9]*-[0-9]*) ;;
-    *) echo "error: tag must look like v3_5_0-N, got '$tag'" >&2; exit 1 ;;
+    *) echo "error: tag must look like v3_4_0-N or v3_5_0-N, got '$tag'" >&2; exit 1 ;;
 esac
 
 cd "$(git rev-parse --show-toplevel)"
@@ -23,7 +23,7 @@ commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}") || {
     exit 1
 }
 
-# v3_5_0-N must match <release>3.5.0.N</release> in the tagged version.xml.
+# vX_Y_Z-N must match <release>X.Y.Z.N</release> in the tagged version.xml.
 expected=$(printf '%s' "${tag#v}" | tr '_-' '..')
 release=$(git show "$commit:version.xml" | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')
 if [ "$release" != "$expected" ]; then

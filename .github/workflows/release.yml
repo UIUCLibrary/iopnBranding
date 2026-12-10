@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     tags:
+      - 'v3_4_0-*'
       - 'v3_5_0-*'
 
 permissions:
@@ -28,5 +29,5 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           else
             gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" \
-              --notes "Tested against OJS/OMP 3.5.0-X. Edit these notes to record the exact patch release tested."
+              --notes "Tested against OJS/OMP 3.4.0-13. Edit these notes to record the exact patch release tested."
           fi

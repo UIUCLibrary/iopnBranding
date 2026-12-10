@@ -214,9 +214,13 @@ on OMP.)
 
 Releases follow PKP's plugin versioning convention:
 
-- `version.xml` `<release>` is `3.5.0.N`, and each release is tagged `v3_5_0-N`.
-- Development happens on `main`. A `stable-3_5_0` branch is created when 3.6
-  work starts.
+- `version.xml` `<release>` is `<line>.N` (for example `3.4.0.0` or `3.5.0.2`),
+  and each release is tagged for its line: `v3_4_0-N` or `v3_5_0-N`.
+- Development happens on `main`. Each line that needs fixes after a newer line
+  exists gets its own branch: `stable-3_4_0` currently carries the 3.4
+  compatibility fixes, and a `stable-3_5_0` branch is created when 3.6 work
+  starts. The code is the same on both lines; only the tag and `<release>`
+  differ.
 - One tag covers both OJS and OMP on the same line.
 - Release notes state the exact OJS/OMP patch release tested (for example
   `3.5.0-6`).
@@ -224,8 +228,8 @@ Releases follow PKP's plugin versioning convention:
   manifest in `UIUCLibrary/ansible-nix`.
 
 To release: bump `<release>` in `version.xml`, merge to `main`, then tag and
-push (`git tag v3_5_0-N && git push origin v3_5_0-N`). The `Release` workflow
-runs the tests, builds `iopnBranding-v3_5_0-N.tar.gz` with `tools/package.sh`,
+push (`git tag v3_4_0-N && git push origin v3_4_0-N`). The `Release` workflow
+runs the tests, builds `iopnBranding-v3_4_0-N.tar.gz` with `tools/package.sh`,
 and attaches it and its `.sha256` to the GitHub release. Edit the release
 notes to record the OJS/OMP patch release tested.
 
