@@ -259,12 +259,13 @@ PR. `main` is never tracked — only tags are deployed.
 Keep the comments above the entry: they explain why the plugin is installed
 but disabled by default.
 
-**Automated pinning.** The `Release` workflow can open that PR for you. It
-already posts a `repository_dispatch` (`event_type: iopn-plugin-release`) with
-`plugin`, `tag`, `url` and `sha256`, but it only fires when the
-`ANSIBLE_NIX_DISPATCH_TOKEN` secret exists, and no receiver in ansible-nix
-handles it yet. Wiring up the rest needs a GitHub App with write access to
-`ansible-nix`, which is an IMS decision. Tracked in this repo's issues.
+**Automated pinning** is planned but not built. Nothing in `Release` contacts
+`ansible-nix` today: the bump is a manual PR, as described above. When the
+automation lands it will post a `repository_dispatch`
+(`event_type: iopn-plugin-release`) with `plugin`, `tag`, `url` and `sha256`,
+and a receiver in `ansible-nix` will open (never merge) the PR. Wiring it up
+needs a GitHub App with write access to `ansible-nix`, which is an IMS
+decision. Tracked in this repo's issue #2.
 
 `tools/package.sh <tag>` can also be run locally; the tarball goes to `dist/`.
 It uses `git archive`, so the contents come from the tag (only runtime
