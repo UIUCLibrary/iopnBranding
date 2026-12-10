@@ -36,8 +36,11 @@ jobs:
       # the receiver workflow isn't built yet, and pointing at a missing token
       # would only fail the release run.
       - name: Notify ansible-nix of the new pin
-        if: ${{ secrets.ANSIBLE_NIX_DISPATCH_TOKEN != '' }}
+        # secrets.* is not available in a step-level `if:`; passing it through
+        # env and testing the env var there is what GitHub supports.
+        if: env.ANSIBLE_NIX_DISPATCH_TOKEN != ''
         env:
+          ANSIBLE_NIX_DISPATCH_TOKEN: ${{ secrets.ANSIBLE_NIX_DISPATCH_TOKEN }}
           GH_TOKEN: ${{ secrets.ANSIBLE_NIX_DISPATCH_TOKEN }}
         run: |
           tarball="iopnBranding-$GITHUB_REF_NAME.tar.gz"
