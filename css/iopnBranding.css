@@ -216,7 +216,9 @@ body > .iopn-brand--footer {
 .iopn-brand .iopn-brand__identity {
 	display: flex;
 	flex-direction: column;
-	padding-left: 55px;
+	/* Aligns with the Toolkit header: the Block I plus the 11px gap. The
+	   Block I is 44px wide, not the 55px this used to hard-code. */
+	padding-left: 44px;
 }
 
 .iopn-brand .iopn-brand__primary-unit,
