@@ -140,10 +140,10 @@ class IopnBrandingSettingsForm extends Form
     public function execute(...$functionArgs)
     {
         foreach (self::TEXT_FIELDS as $name) {
-            $this->plugin->updateSetting(Application::SITE_CONTEXT_ID, $name, (string) $this->getData($name), 'string');
+            $this->plugin->updateSetting(IopnBrandingPlugin::siteContextId(), $name, (string) $this->getData($name), 'string');
         }
         foreach (self::BOOL_FIELDS as $name) {
-            $this->plugin->updateSetting(Application::SITE_CONTEXT_ID, $name, (bool) $this->getData($name), 'bool');
+            $this->plugin->updateSetting(IopnBrandingPlugin::siteContextId(), $name, (bool) $this->getData($name), 'bool');
         }
         parent::execute(...$functionArgs);
     }

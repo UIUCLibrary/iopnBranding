@@ -40,12 +40,28 @@ use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
 use PKP\security\Validation;
 use PKP\user\form\RegistrationForm;
+use ReflectionClass;
 
 class IopnBrandingPlugin extends GenericPlugin
 {
     public const MODE_TOOLKIT = 'toolkit';
     public const MODE_STATIC = 'static';
     public const MODE_NONE = 'none';
+
+    /**
+     * The "no journal or press" context id for a site-level plugin setting.
+     *
+     * 3.5 renamed this to Application::SITE_CONTEXT_ID (null) from 3.4's
+     * CONTEXT_SITE (0). Referring to the 3.5 name on 3.4 is a fatal
+     * "undefined constant" that breaks every page, so resolve it by version.
+     */
+    public static function siteContextId(): ?int
+    {
+        // reflection is required: defined() does not report class constants.
+        return (new ReflectionClass(Application::class))->hasConstant('SITE_CONTEXT_ID')
+            ? constant(Application::class . '::SITE_CONTEXT_ID')
+            : constant(Application::class . '::CONTEXT_SITE');
+    }
 
     public const FAVICON_ILLINOIS = 'illinois';
     public const FAVICON_IOPN = 'iopn';
@@ -197,7 +213,7 @@ LINKS;
      */
     public function getBrandSetting(string $name): mixed
     {
-        $value = $this->getSetting(Application::SITE_CONTEXT_ID, $name);
+        $value = $this->getSetting(self::siteContextId(), $name);
 
         // Blank contact fields fall back to the defaults, so sites that saved the
         // settings form before the Library defaults existed still get them.

@@ -18,7 +18,6 @@
 namespace APP\plugins\generic\iopnBranding\classes;
 
 use APP\core\Application;
-use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 class CampusFooter
@@ -28,6 +27,8 @@ class CampusFooter
     private const CACHE_KEY = 'iopnBranding-campusFooter';
     private const CACHE_SECONDS = 86400;
     private const FAILURE_CACHE_SECONDS = 3600;
+    /** Holds the write time, since 3.4's cache has no per-entry TTL. */
+    private const CACHED_AT = 'at';
 
     /** Used when the API is unreachable; values as served by the API on 2026-12-04. */
     public const FALLBACK_LEGAL = [
@@ -42,9 +43,14 @@ class CampusFooter
     public static function get(): array
     {
         try {
-            $cached = Cache::get(self::CACHE_KEY);
+            $cache = static::cache();
+            $cached = $cache?->get(self::CACHE_KEY);
             if (is_array($cached)) {
-                return $cached;
+                $age = time() - (int) $cached[self::CACHED_AT];
+                $ttl = count($cached['data']['sections'] ?? []) ? self::CACHE_SECONDS : self::FAILURE_CACHE_SECONDS;
+                if ($age < $ttl) {
+                    return $cached['data'];
+                }
             }
         } catch (Throwable $e) {
             error_log('iopnBranding: campus footer cache unavailable: ' . $e->getMessage());
@@ -53,12 +59,32 @@ class CampusFooter
         $data = static::normalize(static::fetch());
 
         try {
-            Cache::put(self::CACHE_KEY, $data, count($data['sections']) ? self::CACHE_SECONDS : self::FAILURE_CACHE_SECONDS);
+            static::cache()?->set(self::CACHE_KEY, ['data' => $data, 'at' => time()]);
         } catch (Throwable $e) {
             error_log('iopnBranding: unable to cache campus footer: ' . $e->getMessage());
         }
 
         return $data;
+    }
+
+    /**
+     * 3.4's GenericCache has no TTL, so the timestamp is stored with the value
+     * and checked on read. 3.5 dropped pkp-lib's cache classes entirely, so the
+     * cache is optional there: a miss just means one request per page view.
+     *
+     * @return null|object A PKP cache with get()/set()
+     */
+    private static function cache(): ?object
+    {
+        $managerClass = 'PKP\cache\CacheManager';
+        if (!class_exists($managerClass) || !method_exists($managerClass, 'getManager')) {
+            return null;
+        }
+
+        // 3.4 calls the fallback on every miss and FileCache drops the whole
+        // cache directory when it is set, so a never-miss cache is used.
+        $fallback = static fn () => null;
+        return $managerClass::getManager()->getCache('iopnBranding', 'campusFooter', $fallback);
     }
 
     /**
