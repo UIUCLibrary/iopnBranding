@@ -1,7 +1,8 @@
-# IOPN Branding (OJS 3.5 / OMP 3.5 generic plugin)
+# IOPN Branding (OJS 3.4 / 3.5, OMP 3.4 / 3.5 generic plugin)
 
 University of Illinois and Illinois Open Publishing Network (IOPN) branding for
-every journal and press on an OJS 3.5 or OMP 3.5 site, in **one site-wide plugin**.
+every journal and press on an OJS 3.4 or 3.5 or OMP 3.4 or 3.5 site, in **one
+site-wide plugin**.
 
 It replaces the local patches IOPN used to carry in OJS core, `lib/pkp` and
 four themes, so that core, `lib/pkp` and the themes can run **stock upstream
@@ -26,7 +27,8 @@ Editorial, management and administration pages are never changed.
 
 ## Requirements
 
-- OJS 3.5.0-x or OMP 3.5.0-x (developed against `3_5_0-6`), PHP 8.2+.
+- OJS or OMP 3.4.0-x or 3.5.0-x, PHP 8.2+. Developed against `3_4_0-13` and
+  `3_5_0-6`; the same release runs on both lines.
 - Browsers fetch the Illinois brand CDN (`cdn.brand.illinois.edu`) and, in the
   default rendering mode, the Illinois Web Toolkit CDN
   (`cdn.toolkit.illinois.edu`) and `api.brand.illinois.edu`.
